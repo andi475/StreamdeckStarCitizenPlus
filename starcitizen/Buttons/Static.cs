@@ -1,5 +1,6 @@
 ﻿using System;
 using System.IO;
+using System.Linq;
 using BarRaider.SdTools;
 using BarRaider.SdTools.Events;
 using BarRaider.SdTools.Wrappers;
@@ -180,6 +181,13 @@ namespace starcitizen.Buttons
                 var command = (string)payload["command"];
                 var function = (string)payload["function"];
 
+                if (command == "setGamePath" || command == "browseGamePath")
+                {
+                    var input = (string)payload["path"];
+                    System.Threading.Tasks.Task.Run(() => SetGamePath(command == "browseGamePath" ? null : input));
+                    return;
+                }
+
                 if (Program.dpReader == null) return;
 
                 BindingGenerator.Result result;
@@ -219,6 +227,54 @@ namespace starcitizen.Buttons
             catch (Exception ex)
             {
                 Logger.Instance.LogMessage(TracingLevel.ERROR, $"OnSendToPlugin: {ex}");
+            }
+        }
+
+        /// <summary>Checks the folder the user chose (or shows a file dialog when input is null) and reloads the game data.</summary>
+        private void SetGamePath(string input)
+        {
+            void Reply(JObject o) => Connection.SendToPropertyInspectorAsync(o).Wait();
+            try
+            {
+                if (input == null)
+                {
+                    input = GamePath.Browse();
+                    if (input == null)
+                    {
+                        Reply(new JObject { ["command"] = "setGamePathResult", ["ok"] = false, ["cancelled"] = true });
+                        return;
+                    }
+                }
+
+                var folder = GamePath.Save(input);
+                if (folder == null)
+                {
+                    Reply(new JObject
+                    {
+                        ["command"] = "setGamePathResult",
+                        ["ok"] = false,
+                        ["path"] = input,
+                        ["message"] = $"No Data.p4k found there. Choose the Star Citizen {GamePath.Channel} folder (the one that contains Data.p4k).",
+                    });
+                    return;
+                }
+
+                Reply(new JObject { ["command"] = "gamePathLoading", ["path"] = folder });
+                Program.LoadGame();
+
+                var count = Program.dpReader?.AllActions().Count() ?? 0;
+                Reply(new JObject
+                {
+                    ["command"] = "setGamePathResult",
+                    ["ok"] = count > 0,
+                    ["path"] = folder,
+                    ["message"] = count > 0 ? $"{count} actions loaded." : "Data.p4k was found but could not be read. Check pluginlog.log in the plugin folder.",
+                });
+            }
+            catch (Exception ex)
+            {
+                Logger.Instance.LogMessage(TracingLevel.ERROR, $"SetGamePath: {ex}");
+                Reply(new JObject { ["command"] = "setGamePathResult", ["ok"] = false, ["message"] = ex.Message });
             }
         }
 

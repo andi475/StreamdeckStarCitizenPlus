@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
@@ -104,6 +104,13 @@ namespace starcitizen
                 KeyBindingWatcher = null;
             }
 
+            if (string.IsNullOrEmpty(profile))
+            {
+                // Star Citizen not found (or Data.p4k unreadable): the panel asks for the game folder
+                ActionCatalog.WriteNotFound();
+                return;
+            }
+
             // load stuff
             var actionmaps = SCDefaultProfile.ActionMaps();
 
@@ -125,6 +132,13 @@ namespace starcitizen
 
             dpReader.CreateCsv();
 
+            if (!Directory.Exists(SCPath.SCClientProfilePath))
+            {
+                // the game was never started from this folder, so there is no actionmaps.xml yet
+                Logger.Instance.LogMessage(TracingLevel.WARN, "no Profiles\\default folder - key binding changes are not monitored");
+                return;
+            }
+
             Logger.Instance.LogMessage(TracingLevel.INFO, "monitoring key binding file" );
             KeyBindingWatcher = new KeyBindingWatcher(SCPath.SCClientProfilePath, "actionmaps.xml");
             KeyBindingWatcher.KeyBindingUpdated += HandleKeyBindingEvents;
@@ -132,34 +146,60 @@ namespace starcitizen
         }
 
 
+        private static readonly object LoadSync = new object();
+
+        /// <summary>
+        /// Reads the game files (Data.p4k, cached after the first time) and the key bindings,
+        /// and writes the panel's action list. Also used after the user chose another game folder.
+        /// </summary>
+        public static void LoadGame()
+        {
+            lock (LoadSync)
+            {
+                try
+                {
+                    SCDefaultProfile.ResetCache();
+
+                    SCFiles.Instance.UpdatePack(); // update game files
+
+                    if (dialtemplate == null) dialtemplate = File.ReadAllText("dialtemplate.html");
+
+                    profile = SCDefaultProfile.DefaultProfile();
+
+                    GetKeyBindings(null);
+                }
+                catch (Exception ex)
+                {
+                    Logger.Instance.LogMessage(TracingLevel.FATAL, $"DProfileReader: {ex}");
+                    ActionCatalog.WriteNotFound();
+                }
+
+                // scanning Data.p4k builds a huge temporary directory index (~1 GB); release it now
+                var before = GC.GetTotalMemory(false);
+                GC.Collect(GC.MaxGeneration, GCCollectionMode.Forced, true, true);
+                GC.WaitForPendingFinalizers();
+                GC.Collect(GC.MaxGeneration, GCCollectionMode.Forced, true, true);
+                Logger.Instance.LogMessage(TracingLevel.INFO, $"Memory after init: {before / 1048576} MB -> {GC.GetTotalMemory(true) / 1048576} MB");
+            }
+        }
+
         static void Main(string[] args)
         {
             Logger.Instance.LogMessage(TracingLevel.INFO, "Init Star Citizen");
 
-            try
+            // developer mode: "--find-game [<folder>]" shows every way the game folder is looked up
+            if (args.Length > 0 && args[0] == "--find-game")
             {
-                SCFiles.Instance.UpdatePack(); // update game files
-
-                dialtemplate = File.ReadAllText("dialtemplate.html");
-
-                profile = SCDefaultProfile.DefaultProfile();
-
-                GetKeyBindings(null);
-
+                if (args.Length > 1) Console.WriteLine("resolve:      " + (GamePath.Resolve(args[1]) ?? "<none>"));
+                Console.WriteLine("launcher log: " + (GamePath.FromLauncherLog() ?? "<none>"));
+                Console.WriteLine("drive scan:   " + (GamePath.ScanDrives() ?? "<none>"));
+                Console.WriteLine("result:       " + SCPath.SCClientPath + " (" + GamePath.Source + ")");
+                return;
             }
-            catch (Exception ex)
-            {
-                Logger.Instance.LogMessage(TracingLevel.FATAL, $"DProfileReader: {ex}");
-            }
+
+            LoadGame();
 
             Logger.Instance.LogMessage(TracingLevel.INFO, "Finished Init Star Citizen");
-
-            // scanning Data.p4k builds a huge temporary directory index (~1 GB); release it now
-            var before = GC.GetTotalMemory(false);
-            GC.Collect(GC.MaxGeneration, GCCollectionMode.Forced, true, true);
-            GC.WaitForPendingFinalizers();
-            GC.Collect(GC.MaxGeneration, GCCollectionMode.Forced, true, true);
-            Logger.Instance.LogMessage(TracingLevel.INFO, $"Memory after init: {before / 1048576} MB -> {GC.GetTotalMemory(true) / 1048576} MB");
 
             // developer mode: "--test-bind <actionmaps copy> <dataDir> <function> [remove | set <combo>]"
             // runs the binding generator against a COPY of actionmaps.xml

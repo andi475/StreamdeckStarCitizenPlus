@@ -17,6 +17,9 @@ namespace SCJMapper_V2.SC
     {
         private static string m_defProfileCached = ""; // cache...
 
+        /// <summary>forget the cached default profile (another game folder was chosen)</summary>
+        public static void ResetCache() { m_defProfileCached = ""; }
+
         /// <summary>
         /// Returns a list of files found that match 'defaultProfile*.xml'
         /// 20151220BM: return only the single defaultProfile name

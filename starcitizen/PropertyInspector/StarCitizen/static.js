@@ -24,6 +24,7 @@
 
     var byId = {};
     actions.forEach(function (a) { byId[a.id] = a; });
+    var game = window.SC_GAME || null; // {found, path, source, channel}; null in the browser preview
 
     var websocket = null, uuid = null, actionUUID = null;
     var settings = { function: '', icon: '', iconColor: '', autoTitle: false, clickSound: '' };
@@ -342,6 +343,7 @@
     }
 
     function renderAll() {
+        renderGame(!$('gameBox').classList.contains('hidden') && !(game && !game.found) ? true : false);
         renderCurrent();
         renderResults();
         renderLook();
@@ -542,10 +544,103 @@
         sendToPlugin({ command: 'removeBinding', function: settings.function });
     });
 
+    // ------------------------------------------------------------------ game folder
+
+    function renderGame(open) {
+        var notFound = !!(game && !game.found);
+        open = notFound || !!open;
+        $('gameBox').classList.toggle('hidden', !open);
+        document.querySelector('.sdpi-wrapper').classList.toggle('nogame', notFound);
+        $('btnCloseGame').classList.toggle('hidden', notFound || !open);
+        if (notFound && game.pending) {
+            $('gameMsg').innerHTML = '<b>Loading Star Citizen\'s actions\u2026</b> The first start can take a minute. ' +
+                'If nothing happens, restart the Stream Deck app, or show the plugin where Star Citizen is installed:';
+            schedulePoll();
+        } else if (notFound && game.path) {
+            $('gameMsg').innerHTML = '<b>Star Citizen\'s game data could not be read</b> in ' + esc(game.path) + '. Choose another folder.';
+        } else if (notFound) {
+            $('gameMsg').innerHTML = '<b>Star Citizen was not found</b> on this PC. Show the plugin where it is: choose <b>Data.p4k</b> in your Star Citizen ' +
+                esc(game.channel || 'LIVE') + ' folder.';
+        } else {
+            $('gameMsg').innerHTML = 'Choose the Star Citizen folder to use (the one that contains <b>Data.p4k</b>).';
+        }
+        if (open && !$('gamePath').value && game && game.path) $('gamePath').value = game.path;
+        $('gameLine').innerHTML = game && game.found && game.path
+            ? 'Game folder: ' + esc(game.path) + ' &middot; <a id="lnkChangeGame">change</a>' : '';
+    }
+
+    function gameBusy(busy, hint, warn) {
+        ['btnBrowseGame', 'btnUseGame', 'gamePath'].forEach(function (id) { $(id).disabled = busy; });
+        $('gameHint').textContent = hint || '';
+        $('gameHint').classList.toggle('warn', !!warn);
+    }
+
+    // re-reads actions.js after the plugin loaded another game folder (the page itself must not reload:
+    // Stream Deck connects the panel only once)
+    function reloadActions(done) {
+        var el = document.createElement('script');
+        el.src = 'actions.js?t=' + Date.now();
+        el.onload = el.onerror = function () {
+            actions = window.SC_ACTIONS || [];
+            byId = {};
+            actions.forEach(function (a) { byId[a.id] = a; });
+            generated = {};
+            (window.SC_GENERATED || []).forEach(function (g) { generated[g.Function] = g; });
+            game = window.SC_GAME || game;
+            actionTokenCache = {};
+            ruleCache = {};
+            el.parentNode.removeChild(el);
+            if (done) done();
+        };
+        document.head.appendChild(el);
+    }
+
+    // the plugin is still starting (placeholder actions.js): check again until the real list is there
+    var pollTimer = null;
+    function schedulePoll() {
+        if (pollTimer || !uuid) return;
+        pollTimer = setTimeout(function () {
+            pollTimer = null;
+            reloadActions(function () { renderAll(); });
+        }, 3000);
+    }
+
+    $('btnBrowseGame').addEventListener('click', function () {
+        gameBusy(true, 'A file window opens - if you don\'t see it, check the taskbar.');
+        sendToPlugin({ command: 'browseGamePath' });
+    });
+    $('btnUseGame').addEventListener('click', function () {
+        var v = $('gamePath').value.trim();
+        if (!v) { gameBusy(false, 'Paste the folder first, or use Browse.', true); return; }
+        gameBusy(true, 'Checking the folder\u2026');
+        sendToPlugin({ command: 'setGamePath', path: v });
+    });
+    $('gamePath').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('btnUseGame').click(); });
+    $('btnCloseGame').addEventListener('click', function () { gameBusy(false); renderGame(false); });
+    document.addEventListener('click', function (e) {
+        if (e.target && e.target.id === 'lnkChangeGame') { gameBusy(false); renderGame(true); }
+    });
+
     // ------------------------------------------------------------------ Stream Deck connection
 
     function onPluginMessage(p) {
         if (!p || !p.command) return;
+        if (p.command === 'gamePathLoading') {
+            $('gamePath').value = p.path || '';
+            gameBusy(true, 'Found it. Reading the game files - this can take a minute\u2026');
+            return;
+        }
+        if (p.command === 'setGamePathResult') {
+            if (p.cancelled) { gameBusy(false); return; }
+            if (p.path) $('gamePath').value = p.path;
+            if (!p.ok) { gameBusy(false, p.message, true); return; }
+            reloadActions(function () {
+                gameBusy(false);
+                renderGame(false);
+                renderAll();
+            });
+            return;
+        }
         var a = byId[p.function];
         if (p.command === 'generateBindingResult' || p.command === 'setBindingResult') {
             if (p.ok && p.keyboard && a && (generated[a.id] || !a.kb || p.custom)) {
@@ -595,7 +690,7 @@
     };
 
     // for debugging in the PI dev tools
-    window.SCPlus = { ruleIcon: ruleIcon, bestIcon: bestIcon, iconCandidates: iconCandidates, actionCandidates: actionCandidates };
+    window.SCPlus = { onPluginMessage: onPluginMessage, ruleIcon: ruleIcon, bestIcon: bestIcon, iconCandidates: iconCandidates, actionCandidates: actionCandidates };
 
     // opened outside Stream Deck (browser preview): render with demo state
     setTimeout(function () { if (!uuid) renderAll(); }, 300);

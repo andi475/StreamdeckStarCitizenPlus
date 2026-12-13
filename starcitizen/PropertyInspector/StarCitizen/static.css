@@ -96,3 +96,14 @@ input[type=color] { width: 36px; height: 22px; border: none; background: none; p
 }
 .legendTab { display: inline-block; width: 0; height: 0; border-style: solid; border-width: 0 8px 8px 0; border-color: transparent #3ccf6e transparent transparent; margin-right: 3px; }
 .count b { color: #fff; font-weight: 600; }
+
+/* game folder (Star Citizen not found / change folder) */
+.gamebox { margin: 0 0 8px; border-color: #7a5a1e; }
+.gamebox .msg b { color: #ffd27a; }
+.gameRow { display: flex; gap: 4px; margin-top: 6px; align-items: center; }
+.gameRow .search { flex: 1; font-size: 8.5pt; }
+.gameRow .btn { margin: 0; }
+.nogame .card, .nogame #bindBox, .nogame .tabs, .nogame .pane { display: none !important; }
+.gameLine { margin-top: 10px; overflow-wrap: anywhere; }
+.gameLine a { color: #6ab0ff; cursor: pointer; text-decoration: none; }
+.gameLine a:hover { text-decoration: underline; }

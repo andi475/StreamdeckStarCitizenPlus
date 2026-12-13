@@ -12,6 +12,18 @@
 <body>
 <div class="sdpi-wrapper">
 
+    <!-- shown when Star Citizen wasn't found, or to change the game folder -->
+    <div class="bindbox gamebox hidden" id="gameBox">
+        <div class="msg" id="gameMsg"></div>
+        <button class="btn primary" id="btnBrowseGame">Browse for Data.p4k&hellip;</button>
+        <div class="gameRow">
+            <input class="search" id="gamePath" type="text" spellcheck="false" placeholder="or paste the folder, e.g. D:\Games\StarCitizen\LIVE">
+            <button class="btn" id="btnUseGame">Use</button>
+        </div>
+        <div class="hint" id="gameHint"></div>
+        <button class="btn small hidden" id="btnCloseGame">Cancel</button>
+    </div>
+
     <!-- currently selected action -->
     <div class="card" id="current">
         <div class="key" id="currentIcon" title="Key icon"></div>
@@ -103,6 +115,7 @@
         <div class="hint" id="soundName"></div>
     </div>
 
+    <div class="footer gameLine" id="gameLine"></div>
     <div class="footer">Icons: SCK3 by KVT KORP (MIT) &middot; based on mhwlng/streamdeck-starcitizen</div>
 </div>
 <script src="static.js"></script>

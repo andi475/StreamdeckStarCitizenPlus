@@ -147,7 +147,10 @@ namespace SCJMapper_V2.SC
         /// Returns the SC Client path  
         /// SC 3.0.0: search path like  E:\G\StarCitizen\StarCitizen\LIVE 
         /// </summary>
-        static public string SCClientPath
+        static public string SCClientPath => starcitizen.Plus.GamePath.Find(() => RegistryClientPath);
+
+        /// <summary>upstream lookup via the RSI Launcher registry entry (game next to the launcher)</summary>
+        static private string RegistryClientPath
         {
             get
             {

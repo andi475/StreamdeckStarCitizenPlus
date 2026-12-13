@@ -358,7 +358,9 @@ namespace SCJMapper_V2.SC
                 if (File.Exists(SCPath.SCData_p4k))
                 {
                     DateTime dateTime = File.GetLastWriteTime(SCPath.SCData_p4k);
-                    pakUpdated = (dateTime > m_pakFile.FileDateTime);
+                    pakUpdated = (dateTime > m_pakFile.FileDateTime)
+                                 // a different game folder was chosen (e.g. LIVE <-> PTU or another drive)
+                                 || !string.Equals(m_pakFile.Filepath, Path.GetDirectoryName(SCPath.SCData_p4k), StringComparison.OrdinalIgnoreCase);
 
                     Logger.Instance.LogMessage(TracingLevel.INFO, $"{SCPath.SCData_p4k} needs update : {pakUpdated}");
 
