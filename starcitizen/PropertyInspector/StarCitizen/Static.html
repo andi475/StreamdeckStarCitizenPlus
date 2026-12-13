@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name=viewport content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no,minimal-ui,viewport-fit=cover">
+    <title>Star Citizen Plus</title>
+    <link rel="stylesheet" href="../sdpi.css">
+    <link rel="stylesheet" href="static.css">
+    <script src="icondata.js"></script>
+    <script src="actions.js"></script>
+</head>
+<body>
+<div class="sdpi-wrapper">
+
+    <!-- currently selected action -->
+    <div class="card" id="current">
+        <div class="key" id="currentIcon" title="Key icon"></div>
+        <div class="cinfo">
+            <div class="label" id="currentLabel">No action selected</div>
+            <div class="sub" id="currentMap">Search below or browse the icons</div>
+            <div class="bind" id="currentBind"></div>
+        </div>
+    </div>
+
+    <div class="bindbox hidden" id="bindBox">
+        <div class="msg" id="bindMsg"></div>
+        <button class="btn primary" id="btnGenerate">Generate safe key binding</button>
+        <button class="btn" id="btnCustom">Set my own key</button>
+        <button class="btn" id="btnRemove">Remove key</button>
+        <div class="capture hidden" id="captureBox">
+            <div class="captureField" id="captureField" tabindex="0">Click here, then press the key combination</div>
+            <div class="hint warn" id="captureWarn"></div>
+            <button class="btn primary" id="btnSaveKey" disabled>Save key</button>
+            <button class="btn" id="btnCancelKey">Cancel</button>
+        </div>
+        <div class="hint" id="bindHint"></div>
+    </div>
+
+    <!-- tabs -->
+    <div class="tabs">
+        <button class="tab active" data-tab="search">Find action</button>
+        <button class="tab" data-tab="icons">Find by icon</button>
+        <button class="tab" data-tab="look">Appearance</button>
+    </div>
+
+    <!-- search actions -->
+    <div class="pane" id="pane-search">
+        <input type="search" id="q" class="search" placeholder="Search, e.g. landing gear, quantum, doors..." autocomplete="off">
+        <div class="filters">
+            <label><input type="checkbox" id="fBound"> keyboard bound only</label>
+            <label><input type="checkbox" id="fIcon"> with icon only</label>
+        </div>
+        <div class="list" id="results"></div>
+        <div class="count" id="resultCount"></div>
+    </div>
+
+    <!-- browse icons -->
+    <div class="pane hidden" id="pane-icons">
+        <input type="search" id="iq" class="search" placeholder="Filter icons, e.g. gear, shield, mining..." autocomplete="off">
+        <div class="grid" id="iconGrid"></div>
+        <div class="count" id="iconCount"></div>
+        <div class="matches hidden" id="iconMatches">
+            <div class="mhead"><span class="key small" id="mIcon"></span><span id="mName"></span></div>
+            <button class="btn" id="btnUseIcon">Use this icon for this key</button>
+            <div class="list" id="mList"></div>
+        </div>
+    </div>
+
+    <!-- appearance -->
+    <div class="pane hidden" id="pane-look">
+        <div class="row">
+            <div class="rlabel">Colour</div>
+            <div class="swatches" id="swatches"></div>
+        </div>
+        <div class="row">
+            <div class="rlabel">Custom</div>
+            <input type="color" id="customColor" value="#ffffff">
+            <label class="inline"><input type="checkbox" id="makeDefault" checked> default for new keys</label>
+        </div>
+        <div class="row">
+            <div class="rlabel">Icon</div>
+            <div class="iconChoices" id="iconChoices"></div>
+        </div>
+        <div class="row">
+            <div class="rlabel"></div>
+            <button class="btn" id="btnAllIcons">See all icons</button>
+            <button class="btn" id="btnNoIcon">No icon (keep my own image)</button>
+        </div>
+        <div class="allIcons hidden" id="allIconsBox">
+            <input type="search" id="aiq" class="search" placeholder="Search all icons, e.g. door, shield, mining..." autocomplete="off">
+            <div class="grid" id="allIconGrid"></div>
+            <div class="count" id="allIconCount"></div>
+        </div>
+        <div class="row">
+            <div class="rlabel">Title</div>
+            <label class="inline"><input type="checkbox" id="autoTitle"> show action name as title</label>
+        </div>
+        <div class="row">
+            <div class="rlabel">Sound</div>
+            <input type="file" id="clickSound" accept=".wav">
+            <button class="btn small" id="btnNoSound">x</button>
+        </div>
+        <div class="hint" id="soundName"></div>
+    </div>
+
+    <div class="footer">Icons: SCK3 by KVT KORP (MIT) &middot; based on mhwlng/streamdeck-starcitizen</div>
+</div>
+<script src="static.js"></script>
+</body>
+</html>

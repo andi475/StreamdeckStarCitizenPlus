@@ -1,0 +1,59 @@
+{
+  "Actions": [
+    {
+      "Icon": "Images/icon",
+      "Name": "Static Button",
+      "States": [
+        {
+          "Image": "Images/Default",
+          "TitleAlignment": "bottom",
+          "FontSize": "8"
+        }
+      ],
+      "SupportedInMultiActions": true,
+      "Tooltip": "Star Citizen action with auto icon",
+      "UUID": "com.scplus.starcitizen.static",
+      "PropertyInspectorPath": "PropertyInspector/StarCitizen/Static.html"
+    },
+    {
+      "Icon": "Images/pluginIcon",
+      "Name": "Dial Button",
+      "Controllers": [
+        "Encoder"
+      ],
+      "States": [
+        {
+          "Image": "Images/pluginIcon"
+        }
+      ],
+      "Encoder": {
+        "Icon": "Images/pluginDialIcon",
+        "layout": "./layout2.json"
+      },
+      "SupportedInMultiActions": false,
+      "Tooltip": "Star Citizen Dial Button",
+      "UUID": "com.scplus.starcitizen.dial",
+      "PropertyInspectorPath": "PropertyInspector/StarCitizen/Dial.html"
+    }
+  ],
+  "Author": "Star Citizen Plus (fork of mhwlng/streamdeck-starcitizen)",
+  "Description": "Star Citizen buttons with automatic icons (SCK3 by KVT KORP), action search and safe key binding generator",
+  "Name": "Star Citizen Plus",
+  "Icon": "Images/pluginIcon",
+  "URL": "https://github.com/mhwlng/streamdeck-starcitizen",
+  "Version": "2.0.3.0",
+  "CodePath": "com.scplus.starcitizen",
+  "Category": "Star Citizen Plus",
+  "CategoryIcon": "Images/categoryIcon",
+  "OS": [
+    {
+      "Platform": "windows",
+      "MinimumVersion": "10"
+    }
+  ],
+  "SDKVersion": 2,
+  "Software": {
+    "MinimumVersion": "6.1"
+  },
+  "Profiles": []
+}

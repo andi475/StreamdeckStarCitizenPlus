@@ -1,0 +1,512 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.Linq;
+using System.Text;
+using System.Threading;
+using System.Xml;
+using System.Xml.Linq;
+using BarRaider.SdTools;
+using Newtonsoft.Json;
+using p4ktest.SC;
+using SCJMapper_V2.SC;
+
+namespace starcitizen.Plus
+{
+    /// <summary>
+    /// Creates keyboard bindings for Star Citizen actions that have none.
+    ///
+    /// The generated combos use two modifiers that are rarely held together
+    /// (e.g. Right Ctrl + Right Shift + Numpad 1), so they are practically impossible
+    /// to trigger by accident, but trivial for the Stream Deck to send.
+    ///
+    /// Bindings are written to USER\Client\0\Profiles\default\actionmaps.xml.
+    /// Star Citizen keeps that file in memory and rewrites it on exit, so while the
+    /// game is running the binding is queued and written right after the game closes.
+    /// </summary>
+    public static class BindingGenerator
+    {
+        public class GeneratedBinding
+        {
+            public string Function { get; set; }   // "<actionmap>-<action>"
+            public string Keyboard { get; set; }   // e.g. "rctrl+rshift+np_1"
+            public bool Pending { get; set; }      // not yet written to actionmaps.xml
+            public bool Custom { get; set; }       // chosen by the user instead of generated
+            public DateTime Created { get; set; }
+        }
+
+        public class Result
+        {
+            public bool Ok { get; set; }
+            public string Keyboard { get; set; }
+            public bool Pending { get; set; }
+            public string Message { get; set; }
+        }
+
+        // Modifier pairs, safest first. Right Alt is avoided: on many layouts (DE, FR, ...)
+        // it is AltGr and Windows injects an extra Left Ctrl.
+        private static readonly string[] ModifierPairs =
+        {
+            "rctrl+rshift",
+            "lalt+rctrl",
+            "lalt+rshift",
+            "lctrl+rshift",
+        };
+
+        private static readonly string[] BaseKeys =
+        {
+            "np_1", "np_2", "np_3", "np_4", "np_5", "np_6", "np_7", "np_8", "np_9", "np_0",
+            "np_add", "np_subtract", "np_multiply", "np_divide", "np_period",
+            "f1", "f2", "f3", "f4", "f5", "f6", "f7", "f8", "f9", "f10", "f11", "f12",
+            "insert", "home", "pgup", "delete", "end", "pgdn",
+            "1", "2", "3", "4", "5", "6", "7", "8", "9", "0",
+        };
+
+        private static readonly HashSet<string> Modifiers =
+            new HashSet<string> { "lalt", "ralt", "lshift", "rshift", "lctrl", "rctrl" };
+
+        private static readonly object Sync = new object();
+        private static List<GeneratedBinding> _generated;
+        private static Thread _waiter;
+
+        /// <summary>Test hooks (--test-bind): use another actionmaps.xml / data folder.</summary>
+        public static string ActionMapsOverride { get; set; }
+        public static string DataDirOverride
+        {
+            get => _dataDirOverride;
+            set { lock (Sync) { _dataDirOverride = value; _generated = null; } }
+        }
+        private static string _dataDirOverride;
+
+        public static string DataDir
+        {
+            get
+            {
+                var dir = DataDirOverride ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "StarCitizenPlus");
+                Directory.CreateDirectory(dir);
+                return dir;
+            }
+        }
+
+        private static string StoreFile => Path.Combine(DataDir, TheUser.UsePTU ? "generated_bindings_ptu.json" : "generated_bindings.json");
+
+        public static string ActionMapsFile => ActionMapsOverride ?? Path.Combine(SCPath.SCClientProfilePath, "actionmaps.xml");
+
+        public static bool IsGameRunning()
+        {
+            try
+            {
+                return Process.GetProcessesByName("StarCitizen").Length > 0;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        public static List<GeneratedBinding> GeneratedBindings()
+        {
+            lock (Sync)
+            {
+                Load();
+                return _generated.ToList();
+            }
+        }
+
+        /// <summary>Normalises "RShift+rctrl+NP_1" to "rctrl+rshift+np_1" for comparisons.</summary>
+        public static string Normalize(string keyboard)
+        {
+            if (string.IsNullOrWhiteSpace(keyboard)) return null;
+            var parts = keyboard.ToLowerInvariant().Split('+').Select(p => p.Trim()).Where(p => p.Length > 0).ToList();
+            var mods = parts.Where(Modifiers.Contains).OrderBy(p => p, StringComparer.Ordinal);
+            var keys = parts.Where(p => !Modifiers.Contains(p));
+            return string.Join("+", mods.Concat(keys));
+        }
+
+        /// <summary>Picks the first safe combo that no action uses yet.</summary>
+        public static string SuggestCombo(DProfileReader reader)
+        {
+            var used = new HashSet<string>(
+                reader.AllActions().Select(a => Normalize(a.Keyboard)).Where(k => k != null));
+
+            lock (Sync)
+            {
+                Load();
+                foreach (var g in _generated) used.Add(Normalize(g.Keyboard));
+            }
+
+            // keys that are already bound on their own: avoid them as base keys first,
+            // so a missing modifier can never fire a different action.
+            var plainUsed = new HashSet<string>(used.Where(k => !k.Contains("+")));
+
+            var candidates =
+                from key in BaseKeys
+                from mods in ModifierPairs
+                let combo = mods + "+" + key
+                where !used.Contains(Normalize(combo))
+                orderby plainUsed.Contains(key) ? 1 : 0, Array.IndexOf(ModifierPairs, mods), Array.IndexOf(BaseKeys, key)
+                select combo;
+
+            return candidates.FirstOrDefault();
+        }
+
+        public static Result Generate(DProfileReader reader, string function)
+        {
+            var action = reader.FindAction(function);
+            if (action == null)
+                return new Result { Message = "Unknown action " + function };
+
+            if (!string.IsNullOrWhiteSpace(action.Keyboard))
+                return new Result { Message = "Already bound to " + action.Keyboard, Keyboard = action.Keyboard, Ok = true };
+
+            var combo = SuggestCombo(reader);
+            if (combo == null)
+                return new Result { Message = "No free safe key combination left" };
+
+            return Assign(reader, function, combo, false);
+        }
+
+        /// <summary>
+        /// Binds a key combination the user picked, e.g. "rctrl+rshift+k".
+        /// Works for actions without a keyboard key and for keys this plugin set before
+        /// (never overwrites a binding the user made in the game).
+        /// </summary>
+        public static Result SetCustom(DProfileReader reader, string function, string keyboard)
+        {
+            var combo = Normalize(keyboard);
+            var error = Validate(combo);
+            if (error != null) return new Result { Message = error };
+
+            var action = reader.FindAction(function);
+            if (action == null)
+                return new Result { Message = "Unknown action " + function };
+
+            return Assign(reader, function, combo, true);
+        }
+
+        private static readonly System.Text.RegularExpressions.Regex KeyName =
+            new System.Text.RegularExpressions.Regex("^[a-z0-9_]+$");
+
+        private static string Validate(string combo)
+        {
+            if (string.IsNullOrEmpty(combo)) return "No key given";
+            var parts = combo.Split('+');
+            var keys = parts.Where(p => !Modifiers.Contains(p)).ToList();
+            if (keys.Count != 1) return "Press exactly one key, optionally with modifiers (Ctrl, Shift, Alt)";
+            if (parts.Length - 1 > 3) return "Too many modifiers";
+            if (!parts.All(p => KeyName.IsMatch(p))) return "Unsupported key " + combo;
+            if (keys[0] == "escape") return "Escape can't be bound";
+            return null;
+        }
+
+        private static Result Assign(DProfileReader reader, string function, string combo, bool custom)
+        {
+            var action = reader.FindAction(function);
+
+            GeneratedBinding existing;
+            lock (Sync)
+            {
+                Load();
+                existing = _generated.FirstOrDefault(g => g.Function == function);
+            }
+
+            if (existing == null && !string.IsNullOrWhiteSpace(action.Keyboard))
+                return new Result
+                {
+                    Keyboard = action.Keyboard,
+                    Message = "This action already has a key (" + action.Keyboard + ") set in Star Citizen. Change it in the game's keybinding menu."
+                };
+
+            if (existing != null && Normalize(existing.Keyboard) == combo)
+                return new Result { Ok = true, Keyboard = combo, Pending = existing.Pending, Message = "That key is already set" };
+
+            // replace a key the plugin set before
+            if (existing != null)
+            {
+                if (!existing.Pending)
+                {
+                    if (IsGameRunning())
+                        return new Result { Message = "Close Star Citizen first, then change the key" };
+                    var removeError = EditActionMaps(doc => RemoveRebind(doc, function, existing.Keyboard));
+                    if (removeError != null) return new Result { Message = removeError };
+                }
+                lock (Sync)
+                {
+                    _generated.RemoveAll(g => g.Function == function);
+                    Save();
+                }
+                reader.ApplyKeyboardBinding(function, null);
+            }
+
+            var entry = new GeneratedBinding { Function = function, Keyboard = combo, Created = DateTime.Now, Pending = true, Custom = custom };
+            lock (Sync)
+            {
+                Load();
+                _generated.Add(entry);
+                Save();
+            }
+
+            reader.ApplyKeyboardBinding(function, combo);
+
+            if (IsGameRunning())
+            {
+                StartWaitingForGameExit();
+                return new Result
+                {
+                    Ok = true, Keyboard = combo, Pending = true,
+                    Message = "Star Citizen is running: the key will be saved automatically when you close the game. It works after the next game start."
+                };
+            }
+
+            var error = FlushPending();
+            return error == null
+                ? new Result { Ok = true, Keyboard = combo, Message = "Saved to actionmaps.xml (backup created)." }
+                : new Result { Ok = false, Keyboard = combo, Pending = true, Message = error };
+        }
+
+        /// <summary>Removes a binding this plugin generated.</summary>
+        public static Result Remove(DProfileReader reader, string function)
+        {
+            GeneratedBinding entry;
+            lock (Sync)
+            {
+                Load();
+                entry = _generated.FirstOrDefault(g => g.Function == function);
+            }
+            if (entry == null) return new Result { Message = "This binding was not generated by the plugin" };
+
+            if (!entry.Pending)
+            {
+                if (IsGameRunning())
+                    return new Result { Message = "Close Star Citizen first, then remove the binding" };
+
+                var error = EditActionMaps(doc => RemoveRebind(doc, entry.Function, entry.Keyboard));
+                if (error != null) return new Result { Message = error };
+            }
+
+            lock (Sync)
+            {
+                _generated.RemoveAll(g => g.Function == function);
+                Save();
+            }
+            reader.ApplyKeyboardBinding(function, null);
+            return new Result { Ok = true, Message = "Binding removed" };
+        }
+
+        /// <summary>After a reload from disk, re-apply bindings that are still waiting for the game to close.</summary>
+        public static void ReapplyPending(DProfileReader reader)
+        {
+            foreach (var g in GeneratedBindings().Where(g => g.Pending))
+            {
+                var a = reader.FindAction(g.Function);
+                if (a != null && string.IsNullOrWhiteSpace(a.Keyboard))
+                    reader.ApplyKeyboardBinding(g.Function, g.Keyboard);
+            }
+            if (GeneratedBindings().Any(g => g.Pending)) StartWaitingForGameExit();
+        }
+
+        /// <summary>Writes queued bindings into actionmaps.xml. Returns an error text or null.</summary>
+        public static string FlushPending()
+        {
+            List<GeneratedBinding> pending;
+            lock (Sync)
+            {
+                Load();
+                pending = _generated.Where(g => g.Pending).ToList();
+            }
+            if (pending.Count == 0) return null;
+
+            var error = EditActionMaps(doc =>
+            {
+                foreach (var p in pending) AddRebind(doc, p.Function, p.Keyboard);
+            });
+
+            if (error == null)
+            {
+                lock (Sync)
+                {
+                    foreach (var p in pending) p.Pending = false;
+                    Save();
+                }
+                Logger.Instance.LogMessage(TracingLevel.INFO, $"BindingGenerator: wrote {pending.Count} binding(s) to {ActionMapsFile}");
+            }
+            return error;
+        }
+
+        private static void StartWaitingForGameExit()
+        {
+            lock (Sync)
+            {
+                if (_waiter != null && _waiter.IsAlive) return;
+                _waiter = new Thread(() =>
+                {
+                    while (IsGameRunning()) Thread.Sleep(5000);
+                    Thread.Sleep(5000); // let the game finish writing actionmaps.xml on exit
+                    var error = FlushPending();
+                    if (error != null) Logger.Instance.LogMessage(TracingLevel.ERROR, "BindingGenerator: " + error);
+                }) { IsBackground = true, Name = "SC exit watcher" };
+                _waiter.Start();
+            }
+        }
+
+        // ---------------------------------------------------------------- actionmaps.xml
+
+        private static string EditActionMaps(Action<XDocument> edit)
+        {
+            try
+            {
+                var file = ActionMapsFile;
+                XDocument doc;
+
+                if (File.Exists(file))
+                {
+                    var backup = file + ".scplus-" + DateTime.Now.ToString("yyyyMMdd-HHmmss") + ".bak";
+                    File.Copy(file, backup, true);
+                    PruneBackups(file);
+                    doc = XDocument.Load(file);
+                }
+                else
+                {
+                    Directory.CreateDirectory(Path.GetDirectoryName(file));
+                    doc = new XDocument(new XElement("ActionMaps",
+                        new XElement("ActionProfiles",
+                            new XAttribute("version", "1"), new XAttribute("optionsVersion", "2"),
+                            new XAttribute("rebindVersion", "2"), new XAttribute("profileName", "default"))));
+                }
+
+                edit(doc);
+
+                // write it the way the game does: no xml declaration, no BOM, 1 space indent
+                var tmp = file + ".tmp";
+                var ws = new XmlWriterSettings { OmitXmlDeclaration = true, Indent = true, IndentChars = " ", Encoding = new UTF8Encoding(false) };
+                var sb = new StringBuilder();
+                using (var w = XmlWriter.Create(sb, ws)) doc.Save(w);
+                File.WriteAllText(tmp, sb.ToString().Replace("\" />", "\"/>") + "\n", new UTF8Encoding(false)); // game style: <x a="1"/>
+                File.Copy(tmp, file, true);
+                File.Delete(tmp);
+                return null;
+            }
+            catch (UnauthorizedAccessException)
+            {
+                return "No write access to " + ActionMapsFile;
+            }
+            catch (Exception ex)
+            {
+                Logger.Instance.LogMessage(TracingLevel.ERROR, $"EditActionMaps {ex}");
+                return "Could not update actionmaps.xml: " + ex.Message;
+            }
+        }
+
+        private static void PruneBackups(string file)
+        {
+            try
+            {
+                var dir = Path.GetDirectoryName(file);
+                var old = Directory.GetFiles(dir, Path.GetFileName(file) + ".scplus-*.bak")
+                    .OrderByDescending(f => f).Skip(10);
+                foreach (var f in old) File.Delete(f);
+            }
+            catch { /* best effort */ }
+        }
+
+        private static XElement DefaultProfile(XDocument doc)
+        {
+            var root = doc.Root;
+            var profile = root.Elements("ActionProfiles").FirstOrDefault(p => (string)p.Attribute("profileName") == "default");
+            if (profile == null)
+            {
+                profile = new XElement("ActionProfiles",
+                    new XAttribute("version", "1"), new XAttribute("optionsVersion", "2"),
+                    new XAttribute("rebindVersion", "2"), new XAttribute("profileName", "default"));
+                root.Add(profile);
+            }
+            return profile;
+        }
+
+        private static void Split(string function, out string map, out string action)
+        {
+            var dash = function.IndexOf('-');
+            map = function.Substring(0, dash);
+            action = function.Substring(dash + 1);
+        }
+
+        internal static void AddRebind(XDocument doc, string function, string keyboard)
+        {
+            Split(function, out var mapName, out var actionName);
+            var profile = DefaultProfile(doc);
+
+            var map = profile.Elements("actionmap").FirstOrDefault(m => (string)m.Attribute("name") == mapName);
+            if (map == null)
+            {
+                map = new XElement("actionmap", new XAttribute("name", mapName));
+                profile.Add(map);
+            }
+
+            var action = map.Elements("action").FirstOrDefault(a => (string)a.Attribute("name") == actionName);
+            if (action == null)
+            {
+                action = new XElement("action", new XAttribute("name", actionName));
+                map.Add(action);
+            }
+
+            var kb = action.Elements("rebind").FirstOrDefault(r => ((string)r.Attribute("input") ?? "").StartsWith("kb"));
+            if (kb != null)
+            {
+                var existing = ((string)kb.Attribute("input")).Substring(((string)kb.Attribute("input")).IndexOf('_') + 1).Trim();
+                if (existing.Length > 0) return; // the user bound it meanwhile: never overwrite
+                kb.SetAttributeValue("input", "kb1_" + keyboard);
+            }
+            else
+            {
+                action.Add(new XElement("rebind", new XAttribute("input", "kb1_" + keyboard)));
+            }
+        }
+
+        internal static void RemoveRebind(XDocument doc, string function, string keyboard)
+        {
+            Split(function, out var mapName, out var actionName);
+            var action = DefaultProfile(doc).Elements("actionmap")
+                .Where(m => (string)m.Attribute("name") == mapName)
+                .Elements("action").FirstOrDefault(a => (string)a.Attribute("name") == actionName);
+            if (action == null) return;
+
+            foreach (var r in action.Elements("rebind")
+                         .Where(r => Normalize(((string)r.Attribute("input") ?? "").Replace("kb1_", "")) == Normalize(keyboard))
+                         .ToList())
+            {
+                r.Remove();
+            }
+            if (!action.HasElements) action.Remove();
+        }
+
+        // ---------------------------------------------------------------- persistence
+
+        private static void Load()
+        {
+            if (_generated != null) return;
+            try
+            {
+                _generated = File.Exists(StoreFile)
+                    ? JsonConvert.DeserializeObject<List<GeneratedBinding>>(File.ReadAllText(StoreFile)) ?? new List<GeneratedBinding>()
+                    : new List<GeneratedBinding>();
+            }
+            catch
+            {
+                _generated = new List<GeneratedBinding>();
+            }
+        }
+
+        private static void Save()
+        {
+            try
+            {
+                File.WriteAllText(StoreFile, JsonConvert.SerializeObject(_generated, Newtonsoft.Json.Formatting.Indented));
+            }
+            catch (Exception ex)
+            {
+                Logger.Instance.LogMessage(TracingLevel.ERROR, $"BindingGenerator save {ex}");
+            }
+        }
+    }
+}

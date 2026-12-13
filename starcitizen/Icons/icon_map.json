@@ -1,0 +1,798 @@
+{
+ "default-pl_exit": [
+  "flight-power_exit-seat-icon.png"
+ ],
+ "default-toggle_contact": [
+  "mobiglass_commlink.png"
+ ],
+ "incapacitated-incapacitatedRespawn": [
+  "on-foot-all_regen--icon.png"
+ ],
+ "lights_controller-v_lights": [
+  "lights_light-icon.png"
+ ],
+ "player-customize": [
+  "on-foot-all-customize-weapon.png"
+ ],
+ "player-downedRevivalRequest": [
+  "flight-movement_request-rescuing-icon.png"
+ ],
+ "player-drop": [
+  "on-foot-all-drop-item-icon.png"
+ ],
+ "player-force_respawn": [
+  "on-foot-all_respawn--icon.png"
+ ],
+ "player-holster": [
+  "on-foot-all-holster-icon.png"
+ ],
+ "player-inspect": [
+  "on-foot-all_inspect-item-icon.png"
+ ],
+ "player-melee_AttackSyringeStab": [
+  "on-foot-all-medpen-inject-self.png"
+ ],
+ "player-mobiglas": [
+  "mobiglass_mobiglass.png"
+ ],
+ "player-selectUnarmedCombat": [
+  "on-foot-all-unarmed-icon.png"
+ ],
+ "player-select_gadget_pit": [
+  "on-foot-all-gadget-icon.png"
+ ],
+ "player-select_meleeweapon_pit": [
+  "on-foot-all-melee-icon.png"
+ ],
+ "player-select_primary_pit": [
+  "on-foot-all-side-arm-icon.png"
+ ],
+ "player-select_secondary_pit": [
+  "on-foot-all-main-weapon-icon.png"
+ ],
+ "player-select_sidearm_pit": [
+  "on-foot-all_multitool.png",
+  "on-foot-all-secondary-weapon-icon.png"
+ ],
+ "player-selectgadget": [
+  "on-foot-all-medpen-inject-others.png"
+ ],
+ "player-ship_recall": [
+  "on-foot-all_ship-recall-icon.png"
+ ],
+ "player-toggleEquipHelmet": [
+  "on-foot-all-helmet-toggle.png"
+ ],
+ "player-toggle_flashlight": [
+  "on-foot-all_flashlight--icon.png"
+ ],
+ "player-v_starmap": [
+  "mobiglass_sky-map.png"
+ ],
+ "player-visor_wipe": [
+  "on-foot-all_wipe--icon.png"
+ ],
+ "player-weapon_auxiliary_action": [
+  "on-foot-all-underbarrel-icon.png"
+ ],
+ "player-weapon_change_firemode": [
+  "on-foot-all-firemode-icon.png"
+ ],
+ "player-weapon_zeroing_decrease": [
+  "on-foot-all_weapon-zeroing-decrease-icon.png"
+ ],
+ "player-weapon_zeroing_increase": [
+  "on-foot-all_weapon-zeroing-increase-icon.png"
+ ],
+ "player_choice-pc_pit_inventory": [
+  "mobiglass_inventory2.png"
+ ],
+ "player_choice-pc_qs_grenades": [
+  "on-foot-all_throwable-grenade-icon.png"
+ ],
+ "player_emotes-emote_agree": [
+  "social-emote_agree-icon.png"
+ ],
+ "player_emotes-emote_angry": [
+  "social-emote_angry-icon.png"
+ ],
+ "player_emotes-emote_atease": [
+  "social-emote_at-ease-icon.png"
+ ],
+ "player_emotes-emote_attention": [
+  "social-emote_attention-icon.png"
+ ],
+ "player_emotes-emote_blah": [
+  "social-emote_blah-icon.png"
+ ],
+ "player_emotes-emote_bored": [
+  "social-emote_bored-icon.png"
+ ],
+ "player_emotes-emote_bow": [
+  "social-emote_bow-icon.png"
+ ],
+ "player_emotes-emote_burp": [
+  "social-emote_burp-icon.png"
+ ],
+ "player_emotes-emote_cheer": [
+  "social-emote_cheer-icon.png"
+ ],
+ "player_emotes-emote_chicken": [
+  "social-emote_chicken-icon.png"
+ ],
+ "player_emotes-emote_clap": [
+  "social-emote_clap-icon.png"
+ ],
+ "player_emotes-emote_come": [
+  "social-emote_come-icon.png"
+ ],
+ "player_emotes-emote_cry": [
+  "social-emote_cry-icon.png"
+ ],
+ "player_emotes-emote_cs_no": [
+  "social-emote_no-icon.png"
+ ],
+ "player_emotes-emote_cs_yes": [
+  "misc_yes-icon.png"
+ ],
+ "player_emotes-emote_dance": [
+  "social-emote_dance-icon.png"
+ ],
+ "player_emotes-emote_disagree": [
+  "social-emote_disagree-icon.png"
+ ],
+ "player_emotes-emote_failure": [
+  "social-emote_failure-icon.png"
+ ],
+ "player_emotes-emote_flex": [
+  "social-emote_flex-icon.png"
+ ],
+ "player_emotes-emote_flirt": [
+  "social-emote_flirt-icon.png"
+ ],
+ "player_emotes-emote_gasp": [
+  "social-emote_gasp-icon.png"
+ ],
+ "player_emotes-emote_gloat": [
+  "social-emote_gloat-icon.png"
+ ],
+ "player_emotes-emote_greet": [
+  "social-emote_greet-icon.png"
+ ],
+ "player_emotes-emote_laugh": [
+  "social-emote_laugh-icon.png"
+ ],
+ "player_emotes-emote_launch": [
+  "social-emote_launch-icon.png"
+ ],
+ "player_emotes-emote_point": [
+  "social-emote_point-icon.png"
+ ],
+ "player_emotes-emote_rude": [
+  "social-emote_rude-icon.png"
+ ],
+ "player_emotes-emote_salute": [
+  "social-emote_salut-icon.png"
+ ],
+ "player_emotes-emote_sit": [
+  "social-emote_sit-icon.png"
+ ],
+ "player_emotes-emote_sleep": [
+  "social-emote_sleep-icon.png"
+ ],
+ "player_emotes-emote_smell": [
+  "social-emote_smell-icon.png"
+ ],
+ "player_emotes-emote_taunt": [
+  "social-emote_taunt-icon.png"
+ ],
+ "player_emotes-emote_threaten": [
+  "social-emote_threaten-icon.png"
+ ],
+ "player_emotes-emote_wait": [
+  "social-emote_wait-icon.png"
+ ],
+ "player_emotes-emote_wave": [
+  "social-emote_wave-icon.png"
+ ],
+ "player_emotes-emote_whistle": [
+  "social-emote_whistle-icon.png"
+ ],
+ "player_input_optical_tracking-foip_cyclechannel": [
+  "head-tracking-voip-foip_audio-channel.png"
+ ],
+ "player_input_optical_tracking-foip_pushtotalk": [
+  "misc-push-to-talk-icon.png",
+  "head-tracking-voip-foip-push-to-talk.png"
+ ],
+ "player_input_optical_tracking-foip_viewownplayer": [
+  "head-tracking-voip-foip_foip-selfie-camera.png"
+ ],
+ "player_input_optical_tracking-headtrack_camera_enabled": [
+  "head-tracking-voip-foip_head-tracking-3rd-person.png"
+ ],
+ "player_input_optical_tracking-headtrack_enabled": [
+  "head-tracking-voip-foip_enable-head-tracking-text.png"
+ ],
+ "player_input_optical_tracking-headtrack_recenter_device": [
+  "head-tracking-voip-foip_head-tracking-recenter.png"
+ ],
+ "seat_general-v_eject": [
+  "vehicles-seat-operator-modes-eject-icon-02.png"
+ ],
+ "seat_general-v_enter_remote_turret_1": [
+  "vehicles-seat-operator-modes_remote-turret1-icon.png",
+  "vehicles-targeting_remoteturret-icon.png"
+ ],
+ "seat_general-v_enter_remote_turret_2": [
+  "vehicles-seat-operator-modes_remote-turret2-icon.png"
+ ],
+ "seat_general-v_enter_remote_turret_3": [
+  "vehicles-seat-operator-modes_remote-turret3-icon.png"
+ ],
+ "seat_general-v_set_flight_mode": [
+  "vehicles-seat-operator-modes_flight-mode-icon_1.png"
+ ],
+ "seat_general-v_set_guns_mode": [
+  "vehicles-seat-operator-modes_guns-mode-icon.png"
+ ],
+ "seat_general-v_set_missile_mode": [
+  "vehicles-seat-operator-modes_missile-mode-icon_1.png",
+  "vehicles-seat-operator-modes-set-bomb-mode.png"
+ ],
+ "seat_general-v_set_quantum_mode": [
+  "vehicles-seat-operator-modes-quantum-mode-icon.png"
+ ],
+ "seat_general-v_toggle_mining_mode": [
+  "vehicles-seat-operator-modes-set-mining-mode.png"
+ ],
+ "seat_general-v_toggle_salvage_mode": [
+  "vehicles-salvage_salvage-mode-icon.png"
+ ],
+ "seat_general-v_toggle_scan_mode": [
+  "vehicles-seat-operator-modes-set-scan-mode.png"
+ ],
+ "seat_general-v_view_look_behind": [
+  "vehicles_cockpit_lookbehind.png"
+ ],
+ "spaceship_defensive-v_shield_raise_level_back": [
+  "vehicles-shields-and-countermeasures_shield-level-8-back.png"
+ ],
+ "spaceship_defensive-v_shield_raise_level_down": [
+  "vehicles-shields-and-countermeasures_shield-level-9-bottom.png"
+ ],
+ "spaceship_defensive-v_shield_raise_level_forward": [
+  "vehicles-shields-and-countermeasures_shield-level-2-front.png"
+ ],
+ "spaceship_defensive-v_shield_raise_level_right": [
+  "vehicles-shields-and-countermeasures_shield-level-6-right.png"
+ ],
+ "spaceship_defensive-v_shield_raise_level_up": [
+  "vehicles-shields-and-countermeasures_shield-level-1-top.png"
+ ],
+ "spaceship_defensive-v_shield_reset_level": [
+  "vehicles-shields-and-countermeasures_shield-level-5-reset.png"
+ ],
+ "spaceship_defensive-v_weapon_countermeasure_decoy_burst_decrease": [
+  "vehicles-shields-and-countermeasures_decrease-decoy-size.png"
+ ],
+ "spaceship_defensive-v_weapon_countermeasure_decoy_burst_increase": [
+  "vehicles-shields-and-countermeasures_increase-decoy-size.png"
+ ],
+ "spaceship_defensive-v_weapon_countermeasure_decoy_launch": [
+  "vehicles-shields-and-countermeasures_decoy-icon.png"
+ ],
+ "spaceship_defensive-v_weapon_countermeasure_decoy_launch_panic": [
+  "vehicles-shields-and-countermeasures_panic-decoy-icon.png"
+ ],
+ "spaceship_defensive-v_weapon_countermeasure_noise_launch": [
+  "vehicles-shields-and-countermeasures_noise-icon.png"
+ ],
+ "spaceship_general-v_close_all_doors": [
+  "vehicles-cockpit_close-doors-icon.png"
+ ],
+ "spaceship_general-v_cooler_throttle_down": [
+  "vehicles-cockpit_cooler-rate-decrease-icon.png"
+ ],
+ "spaceship_general-v_cooler_throttle_up": [
+  "vehicles-cockpit_cooler-rate-increase-icon.png"
+ ],
+ "spaceship_general-v_lock_all_doors": [
+  "vehicles-cockpit_lock-doors-icon.png"
+ ],
+ "spaceship_general-v_open_all_doors": [
+  "vehicles-cockpit_open-doors-icon.png"
+ ],
+ "spaceship_general-v_self_destruct": [
+  "vehicles-cockpit_self-destruct.png"
+ ],
+ "spaceship_general-v_unlock_all_doors": [
+  "vehicles-cockpit_unlock-doors-icon.png"
+ ],
+ "spaceship_hud-v_cycle_pitch_ladder_mode": [
+  "flight-hud_pitch-ladder-mode.png"
+ ],
+ "spaceship_mining-v_increase_mining_throttle": [
+  "vehicle-mining_increase-laser-power-text.png"
+ ],
+ "spaceship_mining-v_jettison_volatile_cargo": [
+  "vehicle-mining_jettison-cargo-icon.png"
+ ],
+ "spaceship_mining-v_mining_use_consumable1": [
+  "vehicle-mining_module01-text.png"
+ ],
+ "spaceship_mining-v_mining_use_consumable2": [
+  "vehicle-mining_module02-text.png"
+ ],
+ "spaceship_mining-v_mining_use_consumable3": [
+  "vehicle-mining_module03-text.png"
+ ],
+ "spaceship_mining-v_toggle_mining_laser_fire": [
+  "vehicle-mining_laser-fire-icon.png"
+ ],
+ "spaceship_mining-v_toggle_mining_laser_type": [
+  "vehicle-mining_switch-laser-type-icon.png"
+ ],
+ "spaceship_missiles-v_weapon_bombing_hud_range_decrease": [
+  "vehicles-missiles_decrease-hud_icon.png"
+ ],
+ "spaceship_missiles-v_weapon_bombing_hud_range_increase": [
+  "vehicles-missiles_increase-hud_icon.png"
+ ],
+ "spaceship_missiles-v_weapon_bombing_hud_range_reset": [
+  "vehicles-missiles_hud-reset_icon.png"
+ ],
+ "spaceship_missiles-v_weapon_cycle_missile_back": [
+  "vehicles-missiles_previous-type_icon.png"
+ ],
+ "spaceship_missiles-v_weapon_cycle_missile_fwd": [
+  "vehicles-missiles_next-type_icon.png"
+ ],
+ "spaceship_missiles-v_weapon_decrease_max_missiles": [
+  "vehicles-missiles_decrease-number_icon.png"
+ ],
+ "spaceship_missiles-v_weapon_increase_max_missiles": [
+  "vehicles-missiles_increase-number_icon.png"
+ ],
+ "spaceship_missiles-v_weapon_launch_missile_cinematic_hold": [
+  "vehicles-missiles_cinematic-cam_icon.png"
+ ],
+ "spaceship_missiles-v_weapon_reset_max_missiles": [
+  "vehicles-missiles_reset-number-missiles_icon.png"
+ ],
+ "spaceship_missiles-v_weapon_toggle_launch_missile": [
+  "vehicles-missiles_launch-missile-icon.png"
+ ],
+ "spaceship_movement-v_atc_loading_area_request": [
+  "flight-movement_request-loading-icon.png"
+ ],
+ "spaceship_movement-v_atc_request": [
+  "flight-movement_call-atc-icon.png"
+ ],
+ "spaceship_movement-v_auto_precision_mode_toggle": [
+  "flight-movement_automatic-precision-mode.png"
+ ],
+ "spaceship_movement-v_autoland": [
+  "flight-movement_autoland.png"
+ ],
+ "spaceship_movement-v_flight_advanced_hud_toggle": [
+  "flight-movement-advanced-hud.png"
+ ],
+ "spaceship_movement-v_ifcs_proximity_assist_toggle": [
+  "flight-movement-proximity-assist.png"
+ ],
+ "spaceship_movement-v_ifcs_speed_limiter_down": [
+  "flight-movement_decrease-speed-limit-text_1.png"
+ ],
+ "spaceship_movement-v_ifcs_speed_limiter_up": [
+  "flight-movement_increase-speed-limit-icon.png"
+ ],
+ "spaceship_movement-v_ifcs_throttle_swap_mode": [
+  "flight-movement_cruise-control-icon.png"
+ ],
+ "spaceship_movement-v_ifcs_toggle_esp": [
+  "flight-movement_esp-icon.png"
+ ],
+ "spaceship_movement-v_ifcs_toggle_gforce_safety": [
+  "flight-movement_g-force-safety-icon.png"
+ ],
+ "spaceship_movement-v_ifcs_toggle_gravity_compensation": [
+  "flight-movement-gravity-compensation.png"
+ ],
+ "spaceship_movement-v_ifcs_toggle_vector_decoupling": [
+  "flight-movement_decoupled-mode-icon.png"
+ ],
+ "spaceship_movement-v_lock_rotation": [
+  "flight-movement_lock-vector-pitch-yaw-icon.png"
+ ],
+ "spaceship_movement-v_master_mode_cycle_long": [
+  "flight-movement-master-mode-cycle-icon.png"
+ ],
+ "spaceship_movement-v_toggle_landing_system": [
+  "flight-movement_gear-icon.png"
+ ],
+ "spaceship_movement-v_toggle_vtol": [
+  "flight-movement_vtol-mode-icon.png"
+ ],
+ "spaceship_movement-v_transform_cycle": [
+  "flight-movement_cycle-configuration-icon.png"
+ ],
+ "spaceship_movement-v_transform_deploy": [
+  "flight-movement_expand-configuration-icon.png"
+ ],
+ "spaceship_power-v_engineering_assignment_reset": [
+  "stopwatch_reset.png"
+ ],
+ "spaceship_power-v_power_toggle": [
+  "flight-power_power-icon.png"
+ ],
+ "spaceship_power-v_power_toggle_shields": [
+  "flight-power_shield-icon.png"
+ ],
+ "spaceship_power-v_power_toggle_thrusters": [
+  "flight-power_engine-icon.png"
+ ],
+ "spaceship_power-v_power_toggle_weapons": [
+  "flight-power_weapon-icon.png"
+ ],
+ "spaceship_radar-v_invoke_ping": [
+  "flight-radar_ping-icon3.png"
+ ],
+ "spaceship_salvage-v_salvage_cycle_modifiers_focused": [
+  "vehicles-salvage_cycle-focused-modifiers-icon.png"
+ ],
+ "spaceship_salvage-v_salvage_cycle_modifiers_left": [
+  "vehicles-salvage_cycle-left-modifiers-icon.png"
+ ],
+ "spaceship_salvage-v_salvage_cycle_modifiers_right": [
+  "vehicles-salvage_cycle-right-modifiers-icon.png"
+ ],
+ "spaceship_salvage-v_salvage_cycle_modifiers_structural": [
+  "vehicles-salvage_cycle-structure-modifiers-icon.png"
+ ],
+ "spaceship_salvage-v_salvage_decrease_beam_spacing": [
+  "vehicles-salvage_decrease-beam-spacing-icon.png"
+ ],
+ "spaceship_salvage-v_salvage_focus_all_heads": [
+  "vehicles-salvage_focus-all-salvage-heads.png"
+ ],
+ "spaceship_salvage-v_salvage_focus_disintegrate": [
+  "vehicles-salvage_focus-disintegration-tool.png"
+ ],
+ "spaceship_salvage-v_salvage_focus_fracture": [
+  "vehicles-salvage_focus-fracture-tool.png"
+ ],
+ "spaceship_salvage-v_salvage_focus_left": [
+  "vehicles-salvage_focus-left-salvage-heads.png"
+ ],
+ "spaceship_salvage-v_salvage_focus_right": [
+  "vehicles-salvage_focus-right-salvage-heads.png"
+ ],
+ "spaceship_salvage-v_salvage_increase_beam_spacing": [
+  "vehicles-salvage_increase-beam-spacing-icon.png"
+ ],
+ "spaceship_salvage-v_salvage_nudge_down__left": [
+  "vehicules-salavage_left_nudge-8.png"
+ ],
+ "spaceship_salvage-v_salvage_nudge_right__left": [
+  "vehicules-salavage_left_nudge-5.png"
+ ],
+ "spaceship_salvage-v_salvage_nudge_up__left": [
+  "vehicules-salavage_left_nudge-2.png"
+ ],
+ "spaceship_salvage-v_salvage_toggle_beam_spacing_axis": [
+  "vehicles-salvage_salvage-beam-axis-toggle-icon.png"
+ ],
+ "spaceship_salvage-v_salvage_toggle_fire_disintegrate": [
+  "vehicles-salvage_disintegrate-mode-icon.png",
+  "vehicles-salvage_toggle-fire-disintegrate-icon.png"
+ ],
+ "spaceship_salvage-v_salvage_toggle_fire_focused": [
+  "vehicles-salvage_toggle-fire-focused-icon.png"
+ ],
+ "spaceship_salvage-v_salvage_toggle_fire_fracture": [
+  "vehicles-salvage_fracture-mode-icon.png",
+  "vehicles-salvage_toggle-fire-fracture-icon.png"
+ ],
+ "spaceship_salvage-v_salvage_toggle_fire_left": [
+  "vehicles-salvage_toggle-fire-left-icon.png"
+ ],
+ "spaceship_salvage-v_salvage_toggle_fire_right": [
+  "vehicles-salvage_toggle-fire-right-icon.png"
+ ],
+ "spaceship_scanning-v_scanning_trigger_scan": [
+  "vehicle-scanning_scan-icon.png"
+ ],
+ "spaceship_target_hailing-v_target_hail": [
+  "flight-target-hailing_hail-icon.png"
+ ],
+ "spaceship_targeting-v_target_remove_all_pins": [
+  "vehicles-targeting_reset.png"
+ ],
+ "spaceship_targeting-v_target_toggle_lock_index_1": [
+  "vehicles-targeting-lock01.png"
+ ],
+ "spaceship_targeting-v_target_toggle_lock_index_2": [
+  "vehicles-targeting-lock02.png"
+ ],
+ "spaceship_targeting-v_target_toggle_lock_index_3": [
+  "vehicles-targeting-lock03.png"
+ ],
+ "spaceship_targeting-v_target_toggle_pin_index_1": [
+  "vehicles-targeting_pin01.png"
+ ],
+ "spaceship_targeting-v_target_toggle_pin_index_2": [
+  "vehicles-targeting_pin02.png"
+ ],
+ "spaceship_targeting-v_target_toggle_pin_index_3": [
+  "vehicles-targeting_pin03.png"
+ ],
+ "spaceship_targeting-v_target_unlock": [
+  "vehicles-targeting_unlock.png"
+ ],
+ "spaceship_targeting_advanced-v_target_cycle_all_fwd": [
+  "cycle-targeting_allprevious.png"
+ ],
+ "spaceship_targeting_advanced-v_target_cycle_attacker_fwd": [
+  "cycle-targeting_attackerprevious.png"
+ ],
+ "spaceship_targeting_advanced-v_target_cycle_friendly_fwd": [
+  "cycle-targeting_friendprevious.png"
+ ],
+ "spaceship_targeting_advanced-v_target_cycle_hostile_fwd": [
+  "cycle-targeting_hostileprevious.png"
+ ],
+ "spaceship_targeting_advanced-v_target_cycle_subitem_fwd": [
+  "cycle-targeting_subprevious.png"
+ ],
+ "spaceship_targeting_advanced-v_target_under_reticle": [
+  "cycle-targeting_reticle.png"
+ ],
+ "spaceship_view-v_view_dynamic_zoom_abs_toggle": [
+  "turret-advanced_instant-zoom-icon.png"
+ ],
+ "spaceship_weapons-v_weapon_ads_toggle": [
+  "vehicles-weapons_precision-target_icon.png"
+ ],
+ "spaceship_weapons-v_weapon_change_firemode": [
+  "vehicles-weapons_fire-mode-icon.png"
+ ],
+ "spaceship_weapons-v_weapon_convergence_distance_rel_decrease": [
+  "vehicles-weapons_decrease-convergence-distance-text.png"
+ ],
+ "spaceship_weapons-v_weapon_convergence_distance_rel_increase": [
+  "vehicles-weapons_increase-convergence-distance-text.png"
+ ],
+ "spaceship_weapons-v_weapon_convergence_distance_set_default": [
+  "vehicles-weapons_reset-convergence-distance-text.png"
+ ],
+ "spaceship_weapons-v_weapon_gimbal_mode_cycle_all": [
+  "vehicles-weapons_cycle-gimbal_icon.png"
+ ],
+ "spaceship_weapons-v_weapon_gimbal_mode_set_auto": [
+  "vehicles-weapons_set-auto-gimbal_icon.png"
+ ],
+ "spaceship_weapons-v_weapon_gimbal_mode_set_auto_long": [
+  "vehicles-weapons_set-auto-gimbal_icon.png"
+ ],
+ "spaceship_weapons-v_weapon_gimbal_mode_set_fixed": [
+  "vehicles-weapons_set-fixed-gimbal_icon.png"
+ ],
+ "spaceship_weapons-v_weapon_gimbal_mode_set_fixed_long": [
+  "vehicles-weapons_set-fixed-gimbal_icon.png"
+ ],
+ "spaceship_weapons-v_weapon_gimbal_mode_set_manual": [
+  "vehicles-weapons_set-manual-gimbal_icon.png"
+ ],
+ "spaceship_weapons-v_weapon_gimbal_mode_set_manual_long": [
+  "vehicles-weapons_set-manual-gimbal_icon.png"
+ ],
+ "spaceship_weapons-v_weapon_manual_gimbal_cycle_source": [
+  "vehicles-weapons_mouse_mode_vjoy-fps_icon.png"
+ ],
+ "spaceship_weapons-v_weapon_pip_combination_type_toggle": [
+  "vehicles-weapons_pip-combination-type-toggle.png"
+ ],
+ "spaceship_weapons-v_weapon_pip_fade_toggle": [
+  "vehicles-weapons_pip-precision-fading-toggle.png"
+ ],
+ "spaceship_weapons-v_weapon_pip_prec_line_toggle": [
+  "vehicles-weapons_pip-precision-line-toggle.png"
+ ],
+ "spaceship_weapons-v_weapon_pip_set_lag": [
+  "vehicles-weapons_set-pip-lag_icon.png"
+ ],
+ "spaceship_weapons-v_weapon_pip_set_lead": [
+  "vehicles-weapons_set-pip-lead_icon.png"
+ ],
+ "spaceship_weapons-v_weapon_pip_toggle_lead_lag": [
+  "vehicles-weapons_pip_toggle_lead_lag_icon.png"
+ ],
+ "spaceship_weapons-v_weapon_preset_emp": [
+  "vehicles-weapons_Set-EMPs.png"
+ ],
+ "spaceship_weapons-v_weapon_preset_qid": [
+  "vehicles-weapons_Set-QIDs.png"
+ ],
+ "spaceship_weapons-v_weapon_preset_qid_jammer": [
+  "vehicles-weapons_Set-Quantum-Jammers.png"
+ ],
+ "spaceship_weapons-v_weapon_preset_qid_pulse": [
+  "vehicles-weapons_Set-Quantum-Snares-Pulse.png"
+ ],
+ "spaceship_weapons-v_weapon_suppress_aim_assists_hold": [
+  "vehicles-weapons_aim-assist_icon.png"
+ ],
+ "spaceship_weapons-v_weapon_ui_scale_toggle": [
+  "vehicles-weapons_Gunnery_UI-Magn_icon.png"
+ ],
+ "turret_advanced-turret_change_firemode": [
+  "turret-advanced_cycle-fire-mode-icon.png"
+ ],
+ "turret_advanced-turret_change_position": [
+  "turret-advanced_turret_change-position-icon.png"
+ ],
+ "turret_advanced-turret_esp_toggle": [
+  "turret-advanced_turret-esp-icon.png"
+ ],
+ "turret_advanced-turret_recenter": [
+  "turret-advanced_recenter-turret-icon.png"
+ ],
+ "turret_movement-turret_gyromode": [
+  "turret-movement_gyro-icon3.png"
+ ],
+ "turret_movement-turret_toggle_mouse_mode": [
+  "vehicles-weapons_mouse_mode_vjoy-fps_icon.png"
+ ],
+ "vehicle_mfd-v_mfd_interact_cycle_backwards_short": [
+  "vehicles-multi-fonction-displays-mfds_cycle_backward.png"
+ ],
+ "vehicle_mfd-v_mfd_interact_cycle_forwards_short": [
+  "vehicles-multi-fonction-displays-mfds_cycle_forward.png"
+ ],
+ "vehicle_mfd-v_mfd_movement_left_short": [
+  "vehicles-multi-fonction-displays-mfds_left.png"
+ ],
+ "vehicle_mfd-v_mfd_movement_right_short": [
+  "vehicles-multi-fonction-displays-mfds_right.png"
+ ],
+ "vehicle_mfd-v_mfd_movement_up_short": [
+  "vehicles-multi-fonction-displays-mfds_up.png"
+ ],
+ "vehicle_mfd-v_mfd_select_view_comms_short": [
+  "vehicles-multi-fonction-displays-mfds_communications.png"
+ ],
+ "vehicle_mfd-v_mfd_select_view_configuration_short": [
+  "vehicles-multi-fonction-displays-mfds_configuration.png"
+ ],
+ "vehicle_mfd-v_mfd_select_view_diagnostics_short": [
+  "vehicles-multi-fonction-displays-mfds_diagnostic.png"
+ ],
+ "vehicle_mfd-v_mfd_select_view_ifcs_short": [
+  "vehicles-multi-fonction-displays-mfds_IFCS.png"
+ ],
+ "vehicle_mfd-v_mfd_select_view_resource_network_short": [
+  "vehicles-multi-fonction-displays-mfds_resource-network.png"
+ ],
+ "vehicle_mfd-v_mfd_select_view_scanning_short": [
+  "vehicles-multi-fonction-displays-mfds_scanning.png"
+ ],
+ "vehicle_mfd-v_mfd_select_view_self_status_short": [
+  "vehicles-multi-fonction-displays-mfds_self-status.png"
+ ],
+ "vehicle_mfd-v_mfd_select_view_target_status_short": [
+  "vehicles-multi-fonction-displays-mfds_target.png"
+ ],
+ "vehicle_mfd-v_mfd_soft_select_cast_left_long": [
+  "vehicles-multi-fonction-displays-mfds_cast-left.png"
+ ],
+ "vehicle_mfd-v_mfd_soft_select_cast_right_long": [
+  "vehicles-multi-fonction-displays-mfds_cast-right.png"
+ ],
+ "vehicle_mfd-v_mfd_soft_select_mfd_1_short": [
+  "vehicles-multi-fonction-displays-mfds_1.png"
+ ],
+ "vehicle_mfd-v_mfd_soft_select_mfd_2_short": [
+  "vehicles-multi-fonction-displays-mfds_2.png"
+ ],
+ "vehicle_mfd-v_mfd_soft_select_mfd_3_short": [
+  "vehicles-multi-fonction-displays-mfds_3.png"
+ ],
+ "vehicle_mfd-v_mfd_soft_select_mfd_4_short": [
+  "vehicles-multi-fonction-displays-mfds_4.png"
+ ],
+ "view_director_mode-view_enable_camview_mode": [
+  "advanced-camera-control_modifier-hold.png"
+ ],
+ "view_director_mode-view_fov_in": [
+  "advanced-camera-control_increase-field-of-view-icon.png"
+ ],
+ "view_director_mode-view_fov_out": [
+  "advanced-camera-control_decrease-field-of-view-icon.png"
+ ],
+ "view_director_mode-view_fstop_in": [
+  "advanced-camera-control_increase-depth-of-field.png"
+ ],
+ "view_director_mode-view_fstop_out": [
+  "advanced-camera-control_decrease-depth-of-field.png"
+ ],
+ "view_director_mode-view_load_view_1": [
+  "advanced-camera-control_loadview01.png"
+ ],
+ "view_director_mode-view_load_view_2": [
+  "advanced-camera-control_loadview02.png"
+ ],
+ "view_director_mode-view_load_view_3": [
+  "advanced-camera-control_loadview03.png"
+ ],
+ "view_director_mode-view_load_view_4": [
+  "advanced-camera-control_loadview04.png"
+ ],
+ "view_director_mode-view_load_view_5": [
+  "advanced-camera-control_loadview05.png"
+ ],
+ "view_director_mode-view_load_view_6": [
+  "advanced-camera-control_loadview06.png"
+ ],
+ "view_director_mode-view_load_view_7": [
+  "advanced-camera-control_loadview07.png"
+ ],
+ "view_director_mode-view_load_view_8": [
+  "advanced-camera-control_loadview08.png"
+ ],
+ "view_director_mode-view_load_view_9": [
+  "advanced-camera-control_loadview09.png"
+ ],
+ "view_director_mode-view_move_target_X_pos": [
+  "advanced-camera-controls-6.png"
+ ],
+ "view_director_mode-view_move_target_Y_neg": [
+  "advanced-camera-controls-8.png"
+ ],
+ "view_director_mode-view_move_target_Y_pos": [
+  "advanced-camera-controls-2.png"
+ ],
+ "view_director_mode-view_move_target_Z_neg": [
+  "advanced-camera-controls-9.png"
+ ],
+ "view_director_mode-view_move_target_Z_pos": [
+  "advanced-camera-controls-1.png"
+ ],
+ "view_director_mode-view_reset_saved": [
+  "advanced-camera-control_clear-saved-view.png"
+ ],
+ "view_director_mode-view_restore_defaults": [
+  "stopwatch_reset.png",
+  "advanced-camera-controls-3.png"
+ ],
+ "view_director_mode-view_save_view_1": [
+  "advanced-camera-control_saveview01.png"
+ ],
+ "view_director_mode-view_save_view_2": [
+  "advanced-camera-control_saveview02.png"
+ ],
+ "view_director_mode-view_save_view_3": [
+  "advanced-camera-control_saveview03.png"
+ ],
+ "view_director_mode-view_save_view_4": [
+  "advanced-camera-control_saveview04.png"
+ ],
+ "view_director_mode-view_save_view_5": [
+  "advanced-camera-control_saveview05.png"
+ ],
+ "view_director_mode-view_save_view_6": [
+  "advanced-camera-control_saveview06.png"
+ ],
+ "view_director_mode-view_save_view_7": [
+  "advanced-camera-control_saveview07.png"
+ ],
+ "view_director_mode-view_save_view_8": [
+  "advanced-camera-control_saveview08.png"
+ ],
+ "view_director_mode-view_save_view_9": [
+  "advanced-camera-control_saveview09.png"
+ ],
+ "view_director_mode-view_switch_to_alternative": [
+  "advanced-camera-control_freeview.png"
+ ]
+}
