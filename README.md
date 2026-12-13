@@ -17,10 +17,6 @@ Set up Star Citizen keys on your Stream Deck in seconds: pick an action and the 
 2. In Stream Deck, drag **Star Citizen Plus → Static Button** onto a key.
 3. Search for an action in the settings panel and click it. Done.
 
-It can be installed alongside the original Star Citizen plugin.
-
-**SCK3 profiles:** double-click a file in [`dist/profiles`](dist/profiles) to import it.
-
 ## Good to know
 
 - **Only keyboard keys work.** Stream Deck sends key presses, so actions bound only to a joystick or mouse need a keyboard key. Use *Generate* or *Set my own key* for those.
