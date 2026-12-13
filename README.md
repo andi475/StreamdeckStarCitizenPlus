@@ -9,7 +9,6 @@ Set up Star Citizen keys on your Stream Deck in seconds: pick an action and the 
 - **Icons included.** About 85 % of keyboard-bound actions get a fitting icon from the SCK3 set by KVT KORP automatically. You can still choose any of the 811 icons, in any colour (white by default).
 - **Find actions fast.** Search all 750+ actions by name, category or key, or browse the icons and see which actions each one fits.
 - **Safe key bindings.** If an action has no keyboard key, *Generate safe key binding* picks a free combo like **Right Ctrl + Right Shift + F3** that you won't press by accident. You can also press your own combination with *Set my own key*.
-- **Works with the SCK3 profiles.** Converted SCK3 profiles for the MK1/MK2 are included.
 
 ## Install
 
