@@ -13,13 +13,13 @@ Set up Star Citizen keys on your Stream Deck in seconds: pick an action and the 
 
 ## Install
 
-1. Download `com.scplus.starcitizen.streamDeckPlugin` from [Releases](../../releases) (or the `dist` folder) and double-click it.
+1. Download [`com.scplus.starcitizen.streamDeckPlugin`](dist/com.scplus.starcitizen.streamDeckPlugin) from the [`dist`](dist) folder and double-click it.
 2. In Stream Deck, drag **Star Citizen Plus → Static Button** onto a key.
 3. Search for an action in the settings panel and click it. Done.
 
 It can be installed alongside the original Star Citizen plugin.
 
-**SCK3 profiles:** double-click a file in `dist/profiles/` to import it.
+**SCK3 profiles:** double-click a file in [`dist/profiles`](dist/profiles) to import it.
 
 ## Good to know
 
