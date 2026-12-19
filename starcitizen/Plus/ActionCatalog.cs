@@ -34,6 +34,8 @@ namespace starcitizen.Plus
                         cat = a.MapUICategory,
                         kb = a.Keyboard,
                         key = DisplayKey(a.Keyboard, culture.Name),
+                        defkb = string.IsNullOrWhiteSpace(a.DefaultKeyboard) ? null : a.DefaultKeyboard,
+                        defkey = DisplayKey(a.DefaultKeyboard, culture.Name),
                         mouse = a.Mouse,
                         joy = string.IsNullOrWhiteSpace(a.Joystick) ? null : a.Joystick,
                         mode = a.ActivationMode?.Name,

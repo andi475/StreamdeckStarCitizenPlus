@@ -107,3 +107,9 @@ input[type=color] { width: 36px; height: 22px; border: none; background: none; p
 .gameLine { margin-top: 10px; overflow-wrap: anywhere; }
 .gameLine a { color: #6ab0ff; cursor: pointer; text-decoration: none; }
 .gameLine a:hover { text-decoration: underline; }
+
+/* action with a key set in the game: one line, "Change key" only */
+.bindbox.compact { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 5px 8px; }
+.bindbox.compact .msg { margin: 0; flex: 1; color: #9a9a9a; }
+.bindbox.compact .capture, .bindbox.compact .hint { flex-basis: 100%; }
+.bindbox.compact .hint:empty { display: none; }

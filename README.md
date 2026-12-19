@@ -10,7 +10,7 @@ Set up Star Citizen keys on your Stream Deck in seconds: pick an action and the 
 
 - **Icons included.** About 85 % of keyboard-bound actions get a fitting icon from the SCK3 set by KVT KORP automatically. You can still choose any of the 811 icons, in any colour (white by default).
 - **Find actions fast.** Search all 750+ actions by name, category or key, or browse the icons and see which actions each one fits.
-- **Safe key bindings.** If an action has no keyboard key, *Generate safe key binding* picks a free combo like **Right Ctrl + Right Shift + F3** that you won't press by accident. You can also press your own combination with *Set my own key*.
+- **Safe key bindings.** *Generate safe key binding* picks a free combo like **Right Ctrl + Right Shift + F3** that you won't press by accident. You can also press your own combination with *Set my own key* / *Change key*. Both work for actions that already have a key, and *Reset to default* gives an action its Star Citizen default key back.
 
 ## Install
 
@@ -23,11 +23,11 @@ Set up Star Citizen keys on your Stream Deck in seconds: pick an action and the 
 - **Star Citizen is found automatically**, even on another drive. If it isn't, the settings panel asks for the game folder: click *Browse for Data.p4k* and pick the file in your `StarCitizen\LIVE` folder. You can change the folder later with the *change* link at the bottom of the panel.
 - **Only keyboard keys work.** Stream Deck sends key presses, so actions bound only to a joystick or mouse need a keyboard key. Use *Generate* or *Set my own key* for those.
 - **Your bindings are safe.**
-  - The plugin only changes `actionmaps.xml` when you click *Generate*, *Set my own key* or *Remove key*.
+  - The plugin only changes `actionmaps.xml` when you click one of the key buttons (*Generate*, *Set my own key*, *Change key*, *Remove key*, *Reset to default*).
   - It makes a backup first (`actionmaps.xml.scplus-*.bak`).
-  - It never changes keys you set in the game.
+  - It only replaces a key set in the game when you ask it to. *Restore original key* brings the old one back.
   - *Remove key* undoes a key the plugin added.
-- **If the game is running,** a new key is saved automatically once you close Star Citizen, because the game overwrites the file when it exits.
+- **If the game is running,** a new key is saved automatically once you close Star Citizen, because the game overwrites the file when it exits. *Remove* and *Reset to default* need the game closed.
 - **Right Alt is never used,** because on many keyboard layouts it is AltGr.
 - **Changes in the game appear by themselves:** the plugin picks up key binding changes automatically.
 

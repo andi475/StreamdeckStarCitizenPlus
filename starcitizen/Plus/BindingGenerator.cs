@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
@@ -34,6 +34,15 @@ namespace starcitizen.Plus
             public bool Pending { get; set; }      // not yet written to actionmaps.xml
             public bool Custom { get; set; }       // chosen by the user instead of generated
             public DateTime Created { get; set; }
+
+            // replacing a key set in the game (or the game's default key)
+            public bool Overwrite { get; set; }
+            public string ReplacedKey { get; set; } // the key it replaced, e.g. "f7" (for display and pending undo)
+
+            // exact keyboard <rebind> input before the plugin wrote, so Remove can put it back:
+            // null = there was no keyboard line, "kb1_ " = key removed in the game, "kb1_lalt+k" = key set in the game
+            public bool PreviousKnown { get; set; }
+            public string PreviousInput { get; set; }
         }
 
         public class Result
@@ -93,8 +102,12 @@ namespace starcitizen.Plus
 
         public static string ActionMapsFile => ActionMapsOverride ?? Path.Combine(SCPath.SCClientProfilePath, "actionmaps.xml");
 
+        /// <summary>Test hook (--test-bind): the test edits a copy, so the running game doesn't matter.</summary>
+        public static bool IgnoreGameRunning { get; set; }
+
         public static bool IsGameRunning()
         {
+            if (IgnoreGameRunning) return false;
             try
             {
                 return Process.GetProcessesByName("StarCitizen").Length > 0;
@@ -151,20 +164,60 @@ namespace starcitizen.Plus
             return candidates.FirstOrDefault();
         }
 
-        public static Result Generate(DProfileReader reader, string function)
+        /// <param name="overwrite">also replace a key set in the game (Remove brings it back)</param>
+        public static Result Generate(DProfileReader reader, string function, bool overwrite = false)
         {
             var action = reader.FindAction(function);
             if (action == null)
                 return new Result { Message = "Unknown action " + function };
 
-            if (!string.IsNullOrWhiteSpace(action.Keyboard))
+            bool ownKey;
+            lock (Sync)
+            {
+                Load();
+                ownKey = _generated.Any(g => g.Function == function);
+            }
+
+            if (!string.IsNullOrWhiteSpace(action.Keyboard) && !overwrite && !ownKey)
                 return new Result { Message = "Already bound to " + action.Keyboard, Keyboard = action.Keyboard, Ok = true };
 
             var combo = SuggestCombo(reader);
             if (combo == null)
                 return new Result { Message = "No free safe key combination left" };
 
-            return Assign(reader, function, combo, false);
+            return Assign(reader, function, combo, false, overwrite);
+        }
+
+        /// <summary>
+        /// Gives the action its key from the game's defaultProfile.xml again by deleting its keyboard line
+        /// in actionmaps.xml (whoever set it: the game, the user or this plugin).
+        /// </summary>
+        public static Result ResetToDefault(DProfileReader reader, string function)
+        {
+            var action = reader.FindAction(function);
+            if (action == null)
+                return new Result { Message = "Unknown action " + function };
+            if (IsGameRunning())
+                return new Result { Message = "Close Star Citizen first, then reset the key" };
+
+            var error = EditActionMaps(doc => RemoveKeyboardLines(doc, function));
+            if (error != null) return new Result { Message = error };
+
+            lock (Sync)
+            {
+                Load();
+                _generated.RemoveAll(g => g.Function == function);
+                Save();
+            }
+
+            var key = string.IsNullOrWhiteSpace(action.DefaultKeyboard) ? null : action.DefaultKeyboard;
+            reader.ApplyKeyboardBinding(function, key);
+            return new Result
+            {
+                Ok = true,
+                Keyboard = key,
+                Message = key != null ? "Reset to the Star Citizen default key." : "Reset - this action has no default key in Star Citizen.",
+            };
         }
 
         /// <summary>
@@ -172,7 +225,7 @@ namespace starcitizen.Plus
         /// Works for actions without a keyboard key and for keys this plugin set before
         /// (never overwrites a binding the user made in the game).
         /// </summary>
-        public static Result SetCustom(DProfileReader reader, string function, string keyboard)
+        public static Result SetCustom(DProfileReader reader, string function, string keyboard, bool overwrite = false)
         {
             var combo = Normalize(keyboard);
             var error = Validate(combo);
@@ -182,7 +235,7 @@ namespace starcitizen.Plus
             if (action == null)
                 return new Result { Message = "Unknown action " + function };
 
-            return Assign(reader, function, combo, true);
+            return Assign(reader, function, combo, true, overwrite);
         }
 
         private static readonly System.Text.RegularExpressions.Regex KeyName =
@@ -197,10 +250,11 @@ namespace starcitizen.Plus
             if (parts.Length - 1 > 3) return "Too many modifiers";
             if (!parts.All(p => KeyName.IsMatch(p))) return "Unsupported key " + combo;
             if (keys[0] == "escape") return "Escape can't be bound";
+            if (parts.Contains("ralt")) return "Right Alt (AltGr) can't be used - use Left Alt instead";
             return null;
         }
 
-        private static Result Assign(DProfileReader reader, string function, string combo, bool custom)
+        private static Result Assign(DProfileReader reader, string function, string combo, bool custom, bool overwrite = false)
         {
             var action = reader.FindAction(function);
 
@@ -211,12 +265,16 @@ namespace starcitizen.Plus
                 existing = _generated.FirstOrDefault(g => g.Function == function);
             }
 
-            if (existing == null && !string.IsNullOrWhiteSpace(action.Keyboard))
+            if (existing == null && !string.IsNullOrWhiteSpace(action.Keyboard) && !overwrite)
                 return new Result
                 {
                     Keyboard = action.Keyboard,
-                    Message = "This action already has a key (" + action.Keyboard + ") set in Star Citizen. Change it in the game's keybinding menu."
+                    Message = "This action already has a key (" + action.Keyboard + ") set in Star Citizen. Use Change key to replace it."
                 };
+
+            // the key set in the game that this replaces (kept across later changes, so Remove brings it back)
+            var replacesGameKey = existing != null ? existing.Overwrite : !string.IsNullOrWhiteSpace(action.Keyboard);
+            var replacedKey = existing != null ? existing.ReplacedKey : (replacesGameKey ? action.Keyboard : null);
 
             if (existing != null && Normalize(existing.Keyboard) == combo)
                 return new Result { Ok = true, Keyboard = combo, Pending = existing.Pending, Message = "That key is already set" };
@@ -228,7 +286,7 @@ namespace starcitizen.Plus
                 {
                     if (IsGameRunning())
                         return new Result { Message = "Close Star Citizen first, then change the key" };
-                    var removeError = EditActionMaps(doc => RemoveRebind(doc, function, existing.Keyboard));
+                    var removeError = EditActionMaps(doc => RemoveRebind(doc, existing, action.DefaultKeyboard));
                     if (removeError != null) return new Result { Message = removeError };
                 }
                 lock (Sync)
@@ -239,7 +297,11 @@ namespace starcitizen.Plus
                 reader.ApplyKeyboardBinding(function, null);
             }
 
-            var entry = new GeneratedBinding { Function = function, Keyboard = combo, Created = DateTime.Now, Pending = true, Custom = custom };
+            var entry = new GeneratedBinding
+            {
+                Function = function, Keyboard = combo, Created = DateTime.Now, Pending = true, Custom = custom,
+                Overwrite = replacesGameKey, ReplacedKey = replacedKey,
+            };
             lock (Sync)
             {
                 Load();
@@ -276,13 +338,20 @@ namespace starcitizen.Plus
             }
             if (entry == null) return new Result { Message = "This binding was not generated by the plugin" };
 
+            var defaultKey = reader.FindAction(function)?.DefaultKeyboard;
+            string restored;
             if (!entry.Pending)
             {
                 if (IsGameRunning())
                     return new Result { Message = "Close Star Citizen first, then remove the binding" };
 
-                var error = EditActionMaps(doc => RemoveRebind(doc, entry.Function, entry.Keyboard));
+                var error = EditActionMaps(doc => RemoveRebind(doc, entry, defaultKey));
                 if (error != null) return new Result { Message = error };
+                restored = RestoredKey(entry, defaultKey);
+            }
+            else
+            {
+                restored = entry.ReplacedKey; // never written: the file still has the original
             }
 
             lock (Sync)
@@ -290,8 +359,13 @@ namespace starcitizen.Plus
                 _generated.RemoveAll(g => g.Function == function);
                 Save();
             }
-            reader.ApplyKeyboardBinding(function, null);
-            return new Result { Ok = true, Message = "Binding removed" };
+            reader.ApplyKeyboardBinding(function, restored);
+            return new Result
+            {
+                Ok = true,
+                Keyboard = restored,
+                Message = restored != null ? "Removed - the original key is back." : "Binding removed",
+            };
         }
 
         /// <summary>After a reload from disk, re-apply bindings that are still waiting for the game to close.</summary>
@@ -300,7 +374,7 @@ namespace starcitizen.Plus
             foreach (var g in GeneratedBindings().Where(g => g.Pending))
             {
                 var a = reader.FindAction(g.Function);
-                if (a != null && string.IsNullOrWhiteSpace(a.Keyboard))
+                if (a != null && (string.IsNullOrWhiteSpace(a.Keyboard) || g.Overwrite))
                     reader.ApplyKeyboardBinding(g.Function, g.Keyboard);
             }
             if (GeneratedBindings().Any(g => g.Pending)) StartWaitingForGameExit();
@@ -319,7 +393,7 @@ namespace starcitizen.Plus
 
             var error = EditActionMaps(doc =>
             {
-                foreach (var p in pending) AddRebind(doc, p.Function, p.Keyboard);
+                foreach (var p in pending) AddRebind(doc, p);
             });
 
             if (error == null)
@@ -431,9 +505,10 @@ namespace starcitizen.Plus
             action = function.Substring(dash + 1);
         }
 
-        internal static void AddRebind(XDocument doc, string function, string keyboard)
+        internal static void AddRebind(XDocument doc, GeneratedBinding entry)
         {
-            Split(function, out var mapName, out var actionName);
+            var keyboard = entry.Keyboard;
+            Split(entry.Function, out var mapName, out var actionName);
             var profile = DefaultProfile(doc);
 
             var map = profile.Elements("actionmap").FirstOrDefault(m => (string)m.Attribute("name") == mapName);
@@ -451,10 +526,22 @@ namespace starcitizen.Plus
             }
 
             var kb = action.Elements("rebind").FirstOrDefault(r => ((string)r.Attribute("input") ?? "").StartsWith("kb"));
+
+            if (!entry.PreviousKnown)
+            {
+                entry.PreviousInput = (string)kb?.Attribute("input");
+                entry.PreviousKnown = true;
+            }
+
             if (kb != null)
             {
                 var existing = ((string)kb.Attribute("input")).Substring(((string)kb.Attribute("input")).IndexOf('_') + 1).Trim();
-                if (existing.Length > 0) return; // the user bound it meanwhile: never overwrite
+                if (existing.Length > 0 && !entry.Overwrite)
+                {
+                    // the user bound it in the game meanwhile: never overwrite without being asked
+                    Logger.Instance.LogMessage(TracingLevel.WARN, $"BindingGenerator: {entry.Function} got a key in the game ({existing}) - not overwritten");
+                    return;
+                }
                 kb.SetAttributeValue("input", "kb1_" + keyboard);
             }
             else
@@ -463,9 +550,14 @@ namespace starcitizen.Plus
             }
         }
 
-        internal static void RemoveRebind(XDocument doc, string function, string keyboard)
+        /// <summary>
+        /// Takes out a key this plugin wrote. If the action has a default key in the game, the line becomes
+        /// "kb1_ " (= no key) again: deleting it would bring the default key back (e.g. F7 for shields increase).
+        /// </summary>
+        internal static void RemoveRebind(XDocument doc, GeneratedBinding entry, string defaultKeyboard)
         {
-            Split(function, out var mapName, out var actionName);
+            var keyboard = entry.Keyboard;
+            Split(entry.Function, out var mapName, out var actionName);
             var action = DefaultProfile(doc).Elements("actionmap")
                 .Where(m => (string)m.Attribute("name") == mapName)
                 .Elements("action").FirstOrDefault(a => (string)a.Attribute("name") == actionName);
@@ -475,9 +567,39 @@ namespace starcitizen.Plus
                          .Where(r => Normalize(((string)r.Attribute("input") ?? "").Replace("kb1_", "")) == Normalize(keyboard))
                          .ToList())
             {
-                r.Remove();
+                if (entry.PreviousKnown)
+                {
+                    // put back exactly what was there before
+                    if (entry.PreviousInput == null) r.Remove();
+                    else r.SetAttributeValue("input", entry.PreviousInput);
+                }
+                else if (!string.IsNullOrWhiteSpace(defaultKeyboard))
+                    r.SetAttributeValue("input", "kb1_ "); // bindings made before 2.0.6: the line was "no key"
+                else
+                    r.Remove();
             }
             if (!action.HasElements) action.Remove();
+        }
+
+        internal static void RemoveKeyboardLines(XDocument doc, string function)
+        {
+            Split(function, out var mapName, out var actionName);
+            var action = DefaultProfile(doc).Elements("actionmap")
+                .Where(m => (string)m.Attribute("name") == mapName)
+                .Elements("action").FirstOrDefault(a => (string)a.Attribute("name") == actionName);
+            if (action == null) return;
+            foreach (var r in action.Elements("rebind").Where(r => ((string)r.Attribute("input") ?? "").StartsWith("kb")).ToList())
+                r.Remove();
+            if (!action.HasElements) action.Remove();
+        }
+
+        /// <summary>The key the action has again after <see cref="RemoveRebind"/>, or null.</summary>
+        private static string RestoredKey(GeneratedBinding entry, string defaultKeyboard)
+        {
+            if (!entry.PreviousKnown) return null;
+            if (entry.PreviousInput == null) return string.IsNullOrWhiteSpace(defaultKeyboard) ? null : defaultKeyboard;
+            var key = entry.PreviousInput.Substring(entry.PreviousInput.IndexOf('_') + 1).Trim();
+            return key.Length > 0 ? key : null;
         }
 
         // ---------------------------------------------------------------- persistence

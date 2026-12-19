@@ -190,14 +190,19 @@ namespace starcitizen.Buttons
 
                 if (Program.dpReader == null) return;
 
+                var overwrite = payload["overwrite"]?.Type == JTokenType.Boolean && (bool)payload["overwrite"];
+
                 BindingGenerator.Result result;
                 switch (command)
                 {
                     case "generateBinding":
-                        result = BindingGenerator.Generate(Program.dpReader, function);
+                        result = BindingGenerator.Generate(Program.dpReader, function, overwrite);
+                        break;
+                    case "resetBinding":
+                        result = BindingGenerator.ResetToDefault(Program.dpReader, function);
                         break;
                     case "setBinding":
-                        result = BindingGenerator.SetCustom(Program.dpReader, function, (string)payload["keyboard"]);
+                        result = BindingGenerator.SetCustom(Program.dpReader, function, (string)payload["keyboard"], overwrite);
                         break;
                     case "removeBinding":
                         result = BindingGenerator.Remove(Program.dpReader, function);
@@ -212,6 +217,8 @@ namespace starcitizen.Buttons
 
                 ActionCatalog.Write(Program.dpReader);
 
+                var entry = BindingGenerator.GeneratedBindings().FirstOrDefault(g => g.Function == function);
+
                 Connection.SendToPropertyInspectorAsync(new JObject
                 {
                     ["command"] = command + "Result",
@@ -221,6 +228,9 @@ namespace starcitizen.Buttons
                     ["key"] = ActionCatalog.DisplayKey(result.Keyboard, "en-US"),
                     ["pending"] = result.Pending,
                     ["custom"] = command == "setBinding",
+                    ["owned"] = entry != null && result.Ok && entry.Keyboard == result.Keyboard, // the key is now the plugin's
+                    ["overwrite"] = entry?.Overwrite ?? false,
+                    ["replaced"] = entry?.ReplacedKey,
                     ["message"] = result.Message,
                 }).Wait();
             }

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics.Eventing.Reader;
 using System.Globalization;
@@ -51,6 +51,9 @@ namespace SCJMapper_V2.SC
             public string UIDescription { get; set; }
 
             public string Keyboard { get; set; }
+
+            /// <summary>key from the game's defaultProfile.xml; it comes back if the rebind line is deleted</summary>
+            public string DefaultKeyboard { get; set; }
 
             public string Mouse { get; set; }
             public string Joystick { get; set; }
@@ -170,6 +173,7 @@ namespace SCJMapper_V2.SC
                 UIDescription = uiDescription,
                 ActivationMode = currentActivationMode,
                 Keyboard = keyboard,
+                DefaultKeyboard = keyboard,
         
                 Mouse  = mouse,
                 Joystick = joystick,
