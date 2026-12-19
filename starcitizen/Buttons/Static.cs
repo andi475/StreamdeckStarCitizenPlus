@@ -181,6 +181,23 @@ namespace starcitizen.Buttons
                 var command = (string)payload["command"];
                 var function = (string)payload["function"];
 
+                if (command == "getExcludedKeys" || command == "setExcludedKeys")
+                {
+                    var keys = command == "setExcludedKeys"
+                        ? BindingGenerator.SetExcludedKeys((payload["keys"] as JArray)?.Select(t => (string)t))
+                        : BindingGenerator.ExcludedKeys();
+                    string next = null;
+                    try { if (Program.dpReader != null) next = BindingGenerator.SuggestCombo(Program.dpReader); }
+                    catch (Exception ex) { Logger.Instance.LogMessage(TracingLevel.WARN, $"suggest: {ex.Message}"); }
+                    Connection.SendToPropertyInspectorAsync(new JObject
+                    {
+                        ["command"] = "excludedKeys",
+                        ["keys"] = new JArray(keys),
+                        ["next"] = next,
+                    });
+                    return;
+                }
+
                 if (command == "setGamePath")
                 {
                     var input = (string)payload["path"];

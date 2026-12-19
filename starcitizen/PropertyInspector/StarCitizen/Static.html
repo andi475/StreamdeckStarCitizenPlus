@@ -121,6 +121,26 @@
             <div class="gamePathText" id="gamePathText"></div>
             <button class="btn small" id="btnChangeGame">Change</button>
         </div>
+        <div class="row">
+            <div class="rlabel">Safe keys</div>
+            <div class="gamePathText" id="exclSummary"></div>
+            <button class="btn small" id="btnExcl">Edit</button>
+        </div>
+        <div class="bindbox hidden" id="exclBox">
+            <div class="hint">"Generate safe key" combines two modifiers (e.g. Right Ctrl + Right Shift) with one of these keys. Untick what it must not use:</div>
+            <div class="exclGroups">
+                <label class="inline"><input type="checkbox" data-group="@numpad"> Numpad</label>
+                <label class="inline"><input type="checkbox" data-group="@fkeys"> F1&ndash;F12</label>
+                <label class="inline"><input type="checkbox" data-group="@nav"> Ins/Home/PgUp/Del/End/PgDn</label>
+                <label class="inline"><input type="checkbox" data-group="@digits"> 1&ndash;0</label>
+            </div>
+            <div class="hint">Never use these keys:</div>
+            <div class="chips" id="exclChips"></div>
+            <div class="captureField" id="exclField" tabindex="0">Click here, then press a key to exclude</div>
+            <div class="hint">A single key is never used. A modifier on its own (e.g. Right Ctrl) is left out of every combination. A combination excludes just that one.</div>
+            <div class="hint" id="exclNext"></div>
+            <button class="btn" id="btnExclDone">Done</button>
+        </div>
     </div>
 
     <div class="footer gameLine" id="gameLine"></div>

@@ -564,6 +564,77 @@
         closeCapture();
     });
 
+    // ------------------------------------------------------------------ keys "Generate safe key" must not use
+
+    var excluded = [], nextSafe = null, exclHeld = {}, exclKeyDown = false;
+    var GROUP_NAMES = { '@numpad': 'Numpad', '@fkeys': 'F1-F12', '@nav': 'Ins/Home/PgUp', '@digits': '1-0' };
+
+    function exclLabel(x) {
+        if (x.charAt(0) === '@') return GROUP_NAMES[x] || x;
+        if (PRETTY[x]) return PRETTY[x] + ' (any combination)';
+        return pretty(x);
+    }
+
+    function renderExcl() {
+        var groups = excluded.filter(function (x) { return x.charAt(0) === '@'; });
+        var keys = excluded.filter(function (x) { return x.charAt(0) !== '@'; });
+        $('exclSummary').textContent = excluded.length
+            ? 'Not using: ' + excluded.map(function (x) { return x.charAt(0) === '@' ? GROUP_NAMES[x] : pretty(x); }).join(', ')
+            : 'All keys allowed';
+        Array.prototype.forEach.call(document.querySelectorAll('#exclBox [data-group]'), function (cb) {
+            cb.checked = groups.indexOf(cb.dataset.group) < 0;
+        });
+        $('exclChips').innerHTML = keys.map(function (x) {
+            return '<span class="chip">' + esc(exclLabel(x)) + '<button data-x="' + esc(x) + '" title="Allow again">&times;</button></span>';
+        }).join('');
+        $('exclNext').textContent = nextSafe ? 'Next generated key: ' + pretty(nextSafe)
+            : (uuid ? 'No free safe key combination left with these settings.' : '');
+    }
+
+    function setExcluded(list) {
+        excluded = list;
+        renderExcl();
+        sendToPlugin({ command: 'setExcludedKeys', keys: list });
+    }
+
+    function addExcluded(x) {
+        if (!x || excluded.indexOf(x) >= 0) return;
+        setExcluded(excluded.concat([x]));
+    }
+
+    $('btnExcl').addEventListener('click', function () {
+        $('exclBox').classList.toggle('hidden');
+        sendToPlugin({ command: 'getExcludedKeys' });
+    });
+    $('btnExclDone').addEventListener('click', function () { $('exclBox').classList.add('hidden'); });
+    $('exclBox').addEventListener('change', function (e) {
+        var g = e.target.dataset && e.target.dataset.group;
+        if (!g) return;
+        setExcluded(e.target.checked ? excluded.filter(function (x) { return x !== g; }) : excluded.concat([g]));
+    });
+    $('exclChips').addEventListener('click', function (e) {
+        var x = e.target.dataset && e.target.dataset.x;
+        if (x) setExcluded(excluded.filter(function (k) { return k !== x; }));
+    });
+    $('exclField').addEventListener('keydown', function (e) {
+        e.preventDefault(); e.stopPropagation();
+        if (MOD_CODES[e.code]) { exclHeld[MOD_CODES[e.code]] = true; return; }
+        var key = scKeyName(e.code);
+        if (!key) return;
+        exclKeyDown = true;
+        var mods = Object.keys(exclHeld).filter(function (m) { return exclHeld[m]; });
+        addExcluded(normalize(mods.concat([key]).join('+')));
+    });
+    $('exclField').addEventListener('keyup', function (e) {
+        if (!MOD_CODES[e.code]) return;
+        var mods = Object.keys(exclHeld).filter(function (m) { return exclHeld[m]; });
+        // a modifier pressed and released on its own: never use it
+        if (!exclKeyDown && mods.length === 1 && mods[0] === MOD_CODES[e.code] && mods[0] !== 'ralt') addExcluded(mods[0]);
+        exclHeld[MOD_CODES[e.code]] = false;
+        if (!Object.keys(exclHeld).some(function (m) { return exclHeld[m]; })) exclKeyDown = false;
+    });
+    $('exclField').addEventListener('blur', function () { exclHeld = {}; exclKeyDown = false; });
+
     $('btnGenerate').addEventListener('click', function () {
         var a = byId[settings.function];
         $('bindMsg').textContent = 'Generating...';
@@ -678,6 +749,12 @@
 
     function onPluginMessage(p) {
         if (!p || !p.command) return;
+        if (p.command === 'excludedKeys') {
+            excluded = p.keys || [];
+            nextSafe = p.next || null;
+            renderExcl();
+            return;
+        }
         if (p.command === 'gamePathLoading') {
             $('gamePath').value = p.path || '';
             gameBusy(true, 'Found it. Reading the game files - this can take a minute\u2026');
@@ -724,6 +801,7 @@
         websocket.onopen = function () {
             send({ event: inRegisterEvent, uuid: inUUID });
             send({ event: 'getGlobalSettings', context: uuid });
+            sendToPlugin({ command: 'getExcludedKeys' });
         };
         websocket.onmessage = function (evt) {
             var msg = JSON.parse(evt.data);
@@ -743,11 +821,12 @@
             }
         };
         renderAll();
+        renderExcl();
     };
 
     // for debugging in the PI dev tools
     window.SCPlus = { onPluginMessage: onPluginMessage, ruleIcon: ruleIcon, bestIcon: bestIcon, iconCandidates: iconCandidates, actionCandidates: actionCandidates };
 
     // opened outside Stream Deck (browser preview): render with demo state
-    setTimeout(function () { if (!uuid) renderAll(); }, 300);
+    setTimeout(function () { if (!uuid) { renderAll(); renderExcl(); } }, 300);
 })();

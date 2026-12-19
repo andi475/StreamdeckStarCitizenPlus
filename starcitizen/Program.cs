@@ -227,6 +227,12 @@ namespace starcitizen
                 BindingGenerator.ActionMapsOverride = args[1];
                 BindingGenerator.DataDirOverride = args[2];
                 BindingGenerator.IgnoreGameRunning = true;
+                if (args.Length > 4 && args[4] == "suggest")
+                {
+                    Console.WriteLine("excluded: " + string.Join(", ", BindingGenerator.ExcludedKeys()));
+                    Console.WriteLine("next:     " + (BindingGenerator.SuggestCombo(dpReader) ?? "<none>"));
+                    return;
+                }
                 var r = args.Length > 4 && args[4] == "remove" ? BindingGenerator.Remove(dpReader, args[3])
                       : args.Length > 5 && args[4] == "set" ? BindingGenerator.SetCustom(dpReader, args[3], args[5])
                       : args.Length > 5 && args[4] == "overwrite" ? BindingGenerator.SetCustom(dpReader, args[3], args[5], true)

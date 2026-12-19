@@ -153,11 +153,12 @@ namespace starcitizen.Plus
             // so a missing modifier can never fire a different action.
             var plainUsed = new HashSet<string>(used.Where(k => !k.Contains("+")));
 
+            var excluded = ExcludedKeys();
             var candidates =
                 from key in BaseKeys
                 from mods in ModifierPairs
                 let combo = mods + "+" + key
-                where !used.Contains(Normalize(combo))
+                where !used.Contains(Normalize(combo)) && !IsExcluded(excluded, mods, key)
                 orderby plainUsed.Contains(key) ? 1 : 0, Array.IndexOf(ModifierPairs, mods), Array.IndexOf(BaseKeys, key)
                 select combo;
 
@@ -183,7 +184,9 @@ namespace starcitizen.Plus
 
             var combo = SuggestCombo(reader);
             if (combo == null)
-                return new Result { Message = "No free safe key combination left" };
+                return new Result { Message = ExcludedKeys().Count > 0
+                    ? "No free safe key combination left - allow more keys under Appearance > Safe keys"
+                    : "No free safe key combination left" };
 
             return Assign(reader, function, combo, false, overwrite);
         }
@@ -600,6 +603,75 @@ namespace starcitizen.Plus
             if (entry.PreviousInput == null) return string.IsNullOrWhiteSpace(defaultKeyboard) ? null : defaultKeyboard;
             var key = entry.PreviousInput.Substring(entry.PreviousInput.IndexOf('_') + 1).Trim();
             return key.Length > 0 ? key : null;
+        }
+
+        // ---------------------------------------------------------------- excluded keys
+
+        /// <summary>Base key groups the user can switch off as a whole ("@numpad" etc. in the excluded list).</summary>
+        public static readonly Dictionary<string, string[]> KeyGroups = new Dictionary<string, string[]>
+        {
+            ["@numpad"] = BaseKeys.Where(k => k.StartsWith("np_")).ToArray(),
+            ["@fkeys"] = BaseKeys.Where(k => System.Text.RegularExpressions.Regex.IsMatch(k, @"^f\d+$")).ToArray(),
+            ["@nav"] = new[] { "insert", "home", "pgup", "delete", "end", "pgdn" },
+            ["@digits"] = BaseKeys.Where(k => k.Length == 1 && char.IsDigit(k[0])).ToArray(),
+        };
+
+        private static string ExcludedFile => Path.Combine(DataDir, "excluded_keys.json");
+        private static List<string> _excluded;
+
+        /// <summary>
+        /// What generated bindings must not use: a key ("np_5"), a modifier ("rctrl": no pair with it),
+        /// a whole combo ("rctrl+rshift+np_5") or a group ("@numpad"). Set in the panel, shared by all buttons.
+        /// </summary>
+        public static List<string> ExcludedKeys()
+        {
+            lock (Sync)
+            {
+                if (_excluded == null)
+                {
+                    try
+                    {
+                        _excluded = File.Exists(ExcludedFile)
+                            ? JsonConvert.DeserializeObject<List<string>>(File.ReadAllText(ExcludedFile)) ?? new List<string>()
+                            : new List<string>();
+                    }
+                    catch { _excluded = new List<string>(); }
+                }
+                return _excluded.ToList();
+            }
+        }
+
+        public static List<string> SetExcludedKeys(IEnumerable<string> keys)
+        {
+            var clean = (keys ?? Enumerable.Empty<string>())
+                .Select(k => (k ?? "").Trim().ToLowerInvariant())
+                .Where(k => k.Length > 0)
+                .Select(k => k.StartsWith("@") ? k : Normalize(k))
+                .Where(k => k != null && (!k.StartsWith("@") || KeyGroups.ContainsKey(k)))
+                .Distinct().ToList();
+            lock (Sync)
+            {
+                _excluded = clean;
+                try { File.WriteAllText(ExcludedFile, JsonConvert.SerializeObject(clean, Newtonsoft.Json.Formatting.Indented)); }
+                catch (Exception ex) { Logger.Instance.LogMessage(TracingLevel.ERROR, $"excluded keys save {ex}"); }
+            }
+            return clean.ToList();
+        }
+
+        private static bool IsExcluded(List<string> excluded, string mods, string key)
+        {
+            if (excluded.Count == 0) return false;
+            var combo = Normalize(mods + "+" + key);
+            var modList = mods.Split('+');
+            foreach (var x in excluded)
+            {
+                if (x == combo || x == key) return true;
+                if (Modifiers.Contains(x) && modList.Contains(x)) return true;
+                if (KeyGroups.TryGetValue(x, out var group) && group.Contains(key)) return true;
+                // a combo of modifiers only ("rctrl+rshift"): don't use that pair
+                if (x.Contains("+") && x.Split('+').All(Modifiers.Contains) && x == Normalize(mods)) return true;
+            }
+            return false;
         }
 
         // ---------------------------------------------------------------- persistence
