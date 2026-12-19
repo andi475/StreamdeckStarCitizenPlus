@@ -60,6 +60,18 @@
 
     // TF-IDF over the icon names: generic words (flight, vehicle, movement) weigh little,
     // specific ones (gear, vtol, decoy) a lot. Words that no icon uses are ignored.
+    // icons renamed in 2.0.10 (KVT's names didn't match the pictures): buttons set up before keep working
+    var CAP = 'Flight-Power-Capacitor-Assignment-';
+    var RENAMED = {};
+    [['01-weapon_combined_increase_max', 'weapons_increase'], ['02-engine_decrease', 'engines_increase'],
+     ['03-shield_combined_increase_max', 'shields_increase'], ['04-shield_decrease', 'weapons_decrease'],
+     ['05-reset', 'engines_decrease'], ['06-weapon_decrease', 'shields_decrease'],
+     ['07-info', 'weapons'], ['08-engine_combined_increase_max', 'engines'], ['09-empty', 'shields']
+    ].forEach(function (n) {
+        RENAMED[CAP + n[0] + '.png'] = CAP + n[1] + '.png';
+        RENAMED[CAP + n[0] + '_1.png'] = CAP + n[1] + '_1.png';
+    });
+
     var iconTokens = {}, df = {};
     icons.forEach(function (i) {
         iconTokens[i] = tokens(i);
@@ -706,6 +718,7 @@
         actionUUID = info.action;
         var s = (info.payload && info.payload.settings) || {};
         Object.keys(s).forEach(function (k) { settings[k] = s[k]; });
+        if (RENAMED[settings.icon]) settings.icon = RENAMED[settings.icon];
 
         websocket = new WebSocket('ws://127.0.0.1:' + inPort);
         websocket.onopen = function () {
@@ -725,6 +738,7 @@
             } else if (msg.event === 'didReceiveSettings') {
                 var ns = (msg.payload && msg.payload.settings) || {};
                 Object.keys(ns).forEach(function (k) { settings[k] = ns[k]; });
+                if (RENAMED[settings.icon]) settings.icon = RENAMED[settings.icon];
                 renderCurrent();
             }
         };

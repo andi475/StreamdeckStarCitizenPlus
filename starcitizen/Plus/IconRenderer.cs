@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Concurrent;
 using System.Drawing;
 using System.Drawing.Imaging;
@@ -16,6 +16,28 @@ namespace starcitizen.Plus
     {
         public const string DefaultColor = "#ffffff";
 
+        /// <summary>Icons renamed in 2.0.10 (KVT's names didn't match the pictures), so older buttons keep their image.</summary>
+        private static readonly System.Collections.Generic.Dictionary<string, string> Renamed = BuildRenamed();
+
+        private static System.Collections.Generic.Dictionary<string, string> BuildRenamed()
+        {
+            const string cap = "Flight-Power-Capacitor-Assignment-";
+            var d = new System.Collections.Generic.Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            var pairs = new[,]
+            {
+                { "01-weapon_combined_increase_max", "weapons_increase" }, { "02-engine_decrease", "engines_increase" },
+                { "03-shield_combined_increase_max", "shields_increase" }, { "04-shield_decrease", "weapons_decrease" },
+                { "05-reset", "engines_decrease" }, { "06-weapon_decrease", "shields_decrease" },
+                { "07-info", "weapons" }, { "08-engine_combined_increase_max", "engines" }, { "09-empty", "shields" },
+            };
+            for (var i = 0; i < pairs.GetLength(0); i++)
+            {
+                d[cap + pairs[i, 0] + ".png"] = cap + pairs[i, 1] + ".png";
+                d[cap + pairs[i, 0] + "_1.png"] = cap + pairs[i, 1] + "_1.png";
+            }
+            return d;
+        }
+
         private static readonly ConcurrentDictionary<string, string> Cache = new ConcurrentDictionary<string, string>();
 
         public static string IconDir => Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Icons");
@@ -26,6 +48,7 @@ namespace starcitizen.Plus
             if (string.IsNullOrWhiteSpace(icon)) return null;
 
             icon = Path.GetFileName(icon); // never leave the icon folder
+            if (Renamed.TryGetValue(icon, out var newName)) icon = newName;
             var file = Path.Combine(IconDir, icon);
             if (!File.Exists(file)) return null;
 

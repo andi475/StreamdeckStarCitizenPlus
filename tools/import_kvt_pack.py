@@ -30,6 +30,22 @@ from collections import defaultdict
 SKIP_PREFIXES = ("background", "logo")
 
 
+# KVT file names that don't match the picture: new name by what the icon shows.
+# The plugin keeps the old names working for buttons set up before the rename (IconRenderer.Renamed, static.js).
+_CAP = "Flight-Power-Capacitor-Assignment-"
+RENAMES = {}
+for _old, _new in [("01-weapon_combined_increase_max", "weapons_increase"), ("02-engine_decrease", "engines_increase"),
+                   ("03-shield_combined_increase_max", "shields_increase"), ("04-shield_decrease", "weapons_decrease"),
+                   ("05-reset", "engines_decrease"), ("06-weapon_decrease", "shields_decrease"),
+                   ("07-info", "weapons"), ("08-engine_combined_increase_max", "engines"), ("09-empty", "shields")]:
+    for _sfx in ("", "_1"):
+        RENAMES[_CAP + _old + _sfx + ".png"] = _CAP + _new + _sfx + ".png"
+
+
+def renamed(name: str) -> str:
+    return RENAMES.get(name, name)
+
+
 def md5(data: bytes) -> str:
     return hashlib.md5(data).hexdigest()
 
@@ -104,8 +120,8 @@ def copy_icons(white_dir, out_dir):
              "-define", "png:compression-level=9", "*.png"],
             cwd=tmp, check=True)
         for f in icons:
-            shutil.copy(os.path.join(tmp, f), os.path.join(out_dir, f))
-    return icons
+            shutil.copy(os.path.join(tmp, f), os.path.join(out_dir, renamed(f)))
+    return sorted(renamed(f) for f in icons)
 
 
 def main():
@@ -122,6 +138,7 @@ def main():
 
     icons = copy_icons(sets["white"], os.path.join(plugin, "Icons"))
     mapping = scan_profiles(profiles, build_hash_index(sets))
+    mapping = {k: [renamed(i) for i in v] for k, v in mapping.items()}
     mapping = {k: [i for i in v if i in icons] for k, v in mapping.items()}
     mapping = {k: v for k, v in mapping.items() if v}
 

@@ -75,12 +75,12 @@ RULES = [
     (r'-v_power_set_shields_off\|', 'flight-power_shield.png'),
     (r'-v_power_set_weapons_on\|', 'flight-power_weaponon.png'),
     (r'-v_power_set_weapons_off\|', 'flight-power_weapon.png'),
-    (r'_assignment_engine_(max|increase)', CAP % '08-engine_combined_increase_max'),
-    (r'_assignment_engine_(min|decrease)', CAP % '02-engine_decrease'),
-    (r'_assignment_shields?_(max|increase)', CAP % '03-shield_combined_increase_max'),
-    (r'_assignment_shields?_(min|decrease)', CAP % '04-shield_decrease'),
-    (r'_assignment_weapons?_(max|increase)', CAP % '01-weapon_combined_increase_max'),
-    (r'_assignment_weapons?_(min|decrease)', CAP % '06-weapon_decrease'),
+    (r'_assignment_engine_(max|increase)', CAP % 'engines_increase'),
+    (r'_assignment_engine_(min|decrease)', CAP % 'engines_decrease'),
+    (r'_assignment_shields?_(max|increase)', CAP % 'shields_increase'),
+    (r'_assignment_shields?_(min|decrease)', CAP % 'shields_decrease'),
+    (r'_assignment_weapons?_(max|increase)', CAP % 'weapons_increase'),
+    (r'_assignment_weapons?_(min|decrease)', CAP % 'weapons_decrease'),
     (r'-v_flightready\|', 'flight-power_flightsysready.png'),
 
     # ---- lights
