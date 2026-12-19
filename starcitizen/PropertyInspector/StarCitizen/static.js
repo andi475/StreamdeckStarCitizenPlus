@@ -588,12 +588,20 @@
         if (open && !$('gamePath').value && game && game.path) $('gamePath').value = game.path;
         $('gameLine').innerHTML = game && game.found && game.path
             ? 'Game folder: ' + esc(game.path) + ' &middot; <a id="lnkChangeGame">change</a>' : '';
+        $('gamePathText').textContent = game && game.found && game.path ? game.path : (game ? 'not found' : '');
     }
 
+    var busyTimer = null;
     function gameBusy(busy, hint, warn) {
-        ['btnBrowseGame', 'btnUseGame', 'gamePath'].forEach(function (id) { $(id).disabled = busy; });
+        ['gameFile', 'btnUseGame', 'gamePath'].forEach(function (id) { $(id).disabled = busy; });
+        $('btnBrowseGame').classList.toggle('disabled', busy);
         $('gameHint').textContent = hint || '';
         $('gameHint').classList.toggle('warn', !!warn);
+        clearTimeout(busyTimer);
+        // never leave the box locked if the plugin doesn't answer (e.g. it's restarting)
+        if (busy) busyTimer = setTimeout(function () {
+            gameBusy(false, 'No answer from the plugin. Try again, or restart the Stream Deck app.', true);
+        }, 180000);
     }
 
     // re-reads actions.js after the plugin loaded another game folder (the page itself must not reload:
@@ -626,9 +634,21 @@
         }, 3000);
     }
 
-    $('btnBrowseGame').addEventListener('click', function () {
-        gameBusy(true, 'A file window opens - if you don\'t see it, check the taskbar.');
-        sendToPlugin({ command: 'browseGamePath' });
+    // Stream Deck's own file window (like the sound picker): it opens in front and gives the full path
+    $('gameFile').addEventListener('change', function () {
+        var path = decodeURIComponent((this.value || '').replace(/^C:\\fakepath\\/i, ''));
+        this.value = '';
+        if (!/^[A-Za-z]:[\\/]/.test(path)) {
+            gameBusy(false, 'Couldn\'t read where that file is - paste the folder into the field instead.', true);
+            return;
+        }
+        $('gamePath').value = path;
+        $('btnUseGame').click();
+    });
+    $('btnChangeGame').addEventListener('click', function () {
+        gameBusy(false);
+        renderGame(true);
+        window.scrollTo(0, 0);
     });
     $('btnUseGame').addEventListener('click', function () {
         var v = $('gamePath').value.trim();

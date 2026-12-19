@@ -1,10 +1,8 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
-using System.Threading;
-using System.Windows.Forms;
 using BarRaider.SdTools;
 using TheUser = p4ktest.SC.TheUser;
 
@@ -53,6 +51,7 @@ namespace starcitizen.Plus
         {
             string r;
             if ((r = Resolve(ReadSaved())) != null) { Source = "saved"; return r; }
+            if ((r = DefaultFolder()) != null) { Source = "default folder"; return r; }
             try { if ((r = Resolve(registryClientPath?.Invoke())) != null) { Source = "registry"; return r; } }
             catch (Exception ex) { Logger.Instance.LogMessage(TracingLevel.WARN, $"GamePath registry: {ex.Message}"); }
             if ((r = FromLauncherLog()) != null) { Source = "launcher log"; return r; }
@@ -90,6 +89,23 @@ namespace starcitizen.Plus
             catch
             {
                 // invalid characters, access denied: not a game folder
+            }
+            return null;
+        }
+
+        /// <summary>The RSI Launcher's default install folder, checked first because it's instant.</summary>
+        internal static string DefaultFolder()
+        {
+            foreach (var pf in new[]
+                     {
+                         Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),
+                         Environment.GetEnvironmentVariable("ProgramW6432"),
+                         @"C:\Program Files",
+                     })
+            {
+                if (string.IsNullOrEmpty(pf)) continue;
+                var r = Resolve(Path.Combine(pf, "Roberts Space Industries"));
+                if (r != null) return r;
             }
             return null;
         }
@@ -181,41 +197,6 @@ namespace starcitizen.Plus
                 }
             }
             return null;
-        }
-
-        // ------------------------------------------------------------------ file dialog
-
-        /// <summary>Shows a Windows "open file" dialog for Data.p4k on top of all windows. Returns the chosen file or null.</summary>
-        public static string Browse()
-        {
-            string result = null;
-            var t = new Thread(() =>
-            {
-                try
-                {
-                    using (var owner = new Form { TopMost = true, ShowInTaskbar = false, Width = 0, Height = 0, StartPosition = FormStartPosition.CenterScreen, FormBorderStyle = FormBorderStyle.None, Opacity = 0 })
-                    using (var dlg = new OpenFileDialog
-                           {
-                               Title = "Select Data.p4k in your Star Citizen " + Channel + " folder",
-                               Filter = "Star Citizen game data (Data.p4k)|Data.p4k|All files (*.*)|*.*",
-                               CheckFileExists = true,
-                               InitialDirectory = Directory.Exists(@"C:\Program Files\Roberts Space Industries") ? @"C:\Program Files\Roberts Space Industries" : "",
-                           })
-                    {
-                        owner.Show();
-                        owner.Activate();
-                        if (dlg.ShowDialog(owner) == DialogResult.OK) result = dlg.FileName;
-                    }
-                }
-                catch (Exception ex)
-                {
-                    Logger.Instance.LogMessage(TracingLevel.ERROR, $"GamePath browse: {ex}");
-                }
-            });
-            t.SetApartmentState(ApartmentState.STA);
-            t.Start();
-            t.Join();
-            return result;
         }
     }
 }

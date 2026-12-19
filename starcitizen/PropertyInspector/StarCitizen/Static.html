@@ -15,7 +15,8 @@
     <!-- shown when Star Citizen wasn't found, or to change the game folder -->
     <div class="bindbox gamebox hidden" id="gameBox">
         <div class="msg" id="gameMsg"></div>
-        <button class="btn primary" id="btnBrowseGame">Browse for Data.p4k&hellip;</button>
+        <label class="btn primary filebtn" id="btnBrowseGame" for="gameFile">Browse for Data.p4k&hellip;</label>
+        <input type="file" id="gameFile" accept=".p4k" class="hiddenFile">
         <div class="gameRow">
             <input class="search" id="gamePath" type="text" spellcheck="false" placeholder="or paste the folder, e.g. D:\Games\StarCitizen\LIVE">
             <button class="btn" id="btnUseGame">Use</button>
@@ -115,6 +116,11 @@
             <button class="btn small" id="btnNoSound">x</button>
         </div>
         <div class="hint" id="soundName"></div>
+        <div class="row">
+            <div class="rlabel">Game</div>
+            <div class="gamePathText" id="gamePathText"></div>
+            <button class="btn small" id="btnChangeGame">Change</button>
+        </div>
     </div>
 
     <div class="footer gameLine" id="gameLine"></div>

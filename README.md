@@ -20,7 +20,7 @@ Set up Star Citizen keys on your Stream Deck in seconds: pick an action and the 
 
 ## Good to know
 
-- **Star Citizen is found automatically**, even on another drive. If it isn't, the settings panel asks for the game folder: click *Browse for Data.p4k* and pick the file in your `StarCitizen\LIVE` folder. You can change the folder later with the *change* link at the bottom of the panel.
+- **Star Citizen is found automatically**, even on another drive. If it isn't, the settings panel asks for the game folder: click *Browse for Data.p4k* and pick the file in your `StarCitizen\LIVE` folder. You can change it any time under *Appearance → Game → Change*.
 - **Only keyboard keys work.** Stream Deck sends key presses, so actions bound only to a joystick or mouse need a keyboard key. Use *Generate* or *Set my own key* for those.
 - **Your bindings are safe.**
   - The plugin only changes `actionmaps.xml` when you click one of the key buttons (*Generate*, *Set my own key*, *Change key*, *Remove key*, *Reset to default*).

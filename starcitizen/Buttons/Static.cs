@@ -181,10 +181,10 @@ namespace starcitizen.Buttons
                 var command = (string)payload["command"];
                 var function = (string)payload["function"];
 
-                if (command == "setGamePath" || command == "browseGamePath")
+                if (command == "setGamePath")
                 {
                     var input = (string)payload["path"];
-                    System.Threading.Tasks.Task.Run(() => SetGamePath(command == "browseGamePath" ? null : input));
+                    System.Threading.Tasks.Task.Run(() => SetGamePath(input));
                     return;
                 }
 
@@ -240,22 +240,12 @@ namespace starcitizen.Buttons
             }
         }
 
-        /// <summary>Checks the folder the user chose (or shows a file dialog when input is null) and reloads the game data.</summary>
+        /// <summary>Checks the folder the user chose and reloads the game data.</summary>
         private void SetGamePath(string input)
         {
             void Reply(JObject o) => Connection.SendToPropertyInspectorAsync(o).Wait();
             try
             {
-                if (input == null)
-                {
-                    input = GamePath.Browse();
-                    if (input == null)
-                    {
-                        Reply(new JObject { ["command"] = "setGamePathResult", ["ok"] = false, ["cancelled"] = true });
-                        return;
-                    }
-                }
-
                 var folder = GamePath.Save(input);
                 if (folder == null)
                 {

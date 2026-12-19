@@ -194,6 +194,7 @@ namespace starcitizen
             if (args.Length > 0 && args[0] == "--find-game")
             {
                 if (args.Length > 1) Console.WriteLine("resolve:      " + (GamePath.Resolve(args[1]) ?? "<none>"));
+                Console.WriteLine("default:      " + (GamePath.DefaultFolder() ?? "<none>"));
                 Console.WriteLine("launcher log: " + (GamePath.FromLauncherLog() ?? "<none>"));
                 Console.WriteLine("drive scan:   " + (GamePath.ScanDrives() ?? "<none>"));
                 Console.WriteLine("result:       " + SCPath.SCClientPath + " (" + GamePath.Source + ")");
